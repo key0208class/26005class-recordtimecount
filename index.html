@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>蓮小終點計時組 v3.0.2</title>
+    <title>蓮小終點計時組 v3.0.4</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     
@@ -16,7 +16,22 @@
         //
         //    👉 請確認您的 Firebase Config 設定
         //
-        const firebaseConfig = {
+        /* ===== v3.0.4 可微調設定區（只需改下面的數字，單位與用途見註解）===== */
+const SW_CONFIG = {
+  // 一般模式：連續計次清單的最高高度（佔螢幕高度的 %）。超過就出現捲軸，不會把按鈕推出螢幕。
+  LAPS_MAX_HEIGHT_VH: 26,
+  // 放大啟動鈕模式：計次清單最高高度（%）。放大鈕本身已佔 33%，所以這裡設小一點。
+  LAPS_MAX_HEIGHT_VH_BIG: 15,
+  // 表格中「第 3、4 位尾數」的顏色（例如 36"12 之後的 35）
+  TAIL_COLOR: '#2563eb',
+  // 擇優時，前 2 位秒數相同的選手是否也自動展開第 3、4 位（true=展開；false=只有紅字衝突才展開）
+  DETAIL_ON_QUALIFY: true,
+};
+// 把上面的設定套用到 CSS 變數（不需要改 CSS 本身）
+document.documentElement.style.setProperty('--sw-laps-max-vh', SW_CONFIG.LAPS_MAX_HEIGHT_VH + 'vh');
+document.documentElement.style.setProperty('--sw-laps-max-vh-big', SW_CONFIG.LAPS_MAX_HEIGHT_VH_BIG + 'vh');
+document.documentElement.style.setProperty('--sw-tail-color', SW_CONFIG.TAIL_COLOR);
+const firebaseConfig = {
           apiKey: "AIzaSyDwVzBE6JSC9UhFQ2rGyzRX1wCae-YhUYI",
           authDomain: "myclass26005-recordtime.firebaseapp.com",
           databaseURL: "https://myclass26005-recordtime-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -298,15 +313,18 @@
             line-height: 1;
         }
         
-        /* Lap List Style v2.1 Modified */
+        /* ===== v3.0.4：計次清單高度上限（數值於 SW_CONFIG 微調）＆ 精細尾數樣式 ===== */
+.sw-laps-container > * { flex-shrink:0; }
+.sw-big-mode .sw-laps-container { max-height:var(--sw-laps-max-vh-big,15vh); }
+.time-tail { font-size:0.7em; font-weight:700; color:var(--sw-tail-color,#2563eb); margin-left:1px; }
+/* Lap List Style v2.1 Modified */
         .sw-laps-container {
-            max-height: none; 
-            overflow-y: visible;
+            max-height:var(--sw-laps-max-vh,26vh); box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
             margin-bottom: 8px; padding: 4px;
             background: rgba(0,0,0,0.2); border-radius: 6px;
             font-family: 'Courier New', monospace;
             font-size: 0.85rem; color: #e5e7eb;
-            display: flex; flex-direction: column-reverse; 
+            display:flex; flex-direction:column; 
         }
         
         .sw-lap-item { display: flex; justify-content: space-between; border-bottom: 1px dashed #374151; padding: 2px 4px; }
@@ -471,7 +489,7 @@
                         <span class="animate-pulse">📡</span> <span id="sw-host-num">0</span>人
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="text-[10px] text-gray-500">v3.0.2</span>
+                        <span class="text-[10px] text-gray-500">v3.0.4</span>
                         <div id="current-identity-display" class="sw-identity-tag empty" title="點擊重置身份">
                             未簽到
                         </div>
@@ -544,7 +562,7 @@
         
         <header class="mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3 flex-wrap">
-                <h1 class="text-3xl font-bold text-gray-800 tracking-tight">🏅 蓮小終點計時組 <span class="text-sm font-normal text-gray-500 align-middle">v3.0.2</span></h1>
+                <h1 class="text-3xl font-bold text-gray-800 tracking-tight">🏅 蓮小終點計時組 <span class="text-sm font-normal text-gray-500 align-middle">v3.0.4</span></h1>
                 
                 <div id="connection-status-container" class="no-print">
                     <div class="connection-status status-disconnected">
@@ -741,7 +759,8 @@
                             <input type="number" id="time-cs" min="0" max="99" class="w-full text-center text-lg p-3 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border">
                         </div>
                     </div>
-                    <div class="flex justify-between items-center pt-6">
+                    <p id="time-precise-hint" class="hidden text-center text-xs text-blue-600 font-medium mt-3"></p>
+<div class="flex justify-between items-center pt-6">
                         <button type="button" id="btn-delete-time" class="bg-red-50 text-red-600 hover:bg-red-100 font-medium py-2 px-5 rounded-lg transition duration-200 border border-red-100">刪除</button>
                         <div class="flex gap-3">
                             <button type="button" id="btn-cancel-time" class="bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium py-2 px-5 rounded-lg transition duration-200">取消</button>
@@ -1284,30 +1303,69 @@
                 }, 3000); 
             }
 
-            function formatMillis(ms) {
-                if (ms === undefined || ms === null || isNaN(ms)) { return ""; }
-                const totalCentiseconds = Math.round(ms / 10);
-                const minutes = Math.floor(totalCentiseconds / 6000);
-                const remainingCentiseconds = totalCentiseconds % 6000;
-                const seconds = Math.floor(remainingCentiseconds / 100);
-                const centiseconds = remainingCentiseconds % 100;
-                const pad = (n) => String(n).padStart(2, '0');
-                if (minutes > 0) {
-                    return `${pad(minutes)}'${pad(seconds)}"${pad(centiseconds)}`;
-                } else {
-                    return `${pad(seconds)}"${pad(centiseconds)}`;
-                }
-            }
+            function roundToTenthMs(ms) {
+  // v3.0.4：計時最小單位 0.1 毫秒（即小數點後第 4 位）
+  return Math.round(ms * 10) / 10;
+}
+function formatMillis(ms, showDetail = false) {
+  if (ms === undefined || ms === null || isNaN(ms)) { return ""; }
+  // v3.0.4：以 0.1 毫秒為單位（tenth），顯示一律「截斷」，與碼表顯示一致
+  const tenth = Math.round(ms * 10);
+  const totalCentiseconds = Math.floor(tenth / 100);
+  const minutes = Math.floor(totalCentiseconds / 6000);
+  const remainingCentiseconds = totalCentiseconds % 6000;
+  const seconds = Math.floor(remainingCentiseconds / 100);
+  const centiseconds = remainingCentiseconds % 100;
+  const pad = (n) => String(n).padStart(2,'0');
+  const base = (minutes > 0)
+    ? `${pad(minutes)}'${pad(seconds)}"${pad(centiseconds)}`
+    : `${pad(seconds)}"${pad(centiseconds)}`;
+  // showDetail=true 時補上第 3、4 位尾數（例如 36"1235）
+  return showDetail ? base + pad(tenth % 100) : base;
+}
+function formatMillisHtml(ms, showDetail = false) {
+  if (ms === undefined || ms === null || isNaN(ms)) { return ""; }
+  if (!showDetail) { return formatMillis(ms, false); }
+  const tail = String(Math.round(ms * 10) % 100).padStart(2,'0');
+  return `${formatMillis(ms, false)}<span class="time-tail">${tail}</span>`;
+}
+function sameCentisecond(a, b) {
+  return Math.floor(Math.round(a * 10) / 100) === Math.floor(Math.round(b * 10) / 100);
+}
+// v3.0.4：決定哪些名次要展開顯示第 3、4 位：
+// (1) 同列出現順序衝突（紅字）且前 2 位秒數相同者；(2) 擇優時已蓋章 qualifyShowDetail 者
+function getDetailRanks(event) {
+  const set = new Set();
+  const ranks = (event && event.ranks) ? event.ranks : {};
+  let lastTime = -1, lastRank = 0;
+  for (let i = 1; i <= state.rankCount; i++) {
+    const cur = ranks[i];
+    if (cur === undefined || cur === null) continue;
+    if (lastTime !== -1 && cur < lastTime && sameCentisecond(lastTime, cur)) {
+      set.add(lastRank);
+      set.add(i);
+    }
+    lastTime = cur;
+    lastRank = i;
+  }
+  if (event && event.qualifyShowDetail) {
+    Object.keys(event.qualifyShowDetail).forEach(k => {
+      if (event.qualifyShowDetail[k]) set.add(parseInt(k, 10));
+    });
+  }
+  return set;
+}
             
             function formatStopwatchTime(ms) {
-                const totalCentiseconds = Math.floor(ms / 10);
-                const minutes = Math.floor(totalCentiseconds / 6000);
-                const remainingCentiseconds = totalCentiseconds % 6000;
-                const seconds = Math.floor(remainingCentiseconds / 100);
-                const centiseconds = remainingCentiseconds % 100;
-                const pad = (n) => String(n).padStart(2, '0');
-                return `${pad(minutes)}:${pad(seconds)}.${pad(centiseconds)}`;
-            }
+  // v3.0.4：碼表介面維持顯示到小數點後 2 位（截斷），內部精度為 0.1 毫秒
+  const totalCentiseconds = Math.floor(Math.round(ms * 10) / 100);
+  const minutes = Math.floor(totalCentiseconds / 6000);
+  const remainingCentiseconds = totalCentiseconds % 6000;
+  const seconds = Math.floor(remainingCentiseconds / 100);
+  const centiseconds = remainingCentiseconds % 100;
+  const pad = (n) => String(n).padStart(2,'0');
+  return `${pad(minutes)}:${pad(seconds)}.${pad(centiseconds)}`;
+}
 
             function parseTime(min, sec, cs) {
                 min = parseInt(min, 10) || 0;
@@ -1425,64 +1483,57 @@
             }
 
             function dragStart(e) {
-                // 如果不是展開狀態，不允許拖動 (雖然理論上手把也點不到)
-                if (!state.stopwatch.isExpanded) return;
+  // 如果不是展開狀態，不允許拖動
+  if (!state.stopwatch.isExpanded) return;
 
-                isDragging = true;
-                const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
-                const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+  isDragging = true;
+  const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+  const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
 
-                dragStartX = clientX;
-                dragStartY = clientY;
+  dragStartX = clientX;
+  dragStartY = clientY;
 
-                // 取得當前位置，若尚未設定 style.left/top，則使用 getBoundingClientRect
-                const rect = stopwatchWidget.getBoundingClientRect();
-                initialLeft = rect.left;
-                initialTop = rect.top;
-                
-                // 修正：當開始拖曳時，將定位切換為 top/left 控制，並清除 bottom/right
-                // 這樣才能跟隨滑鼠移動
-                stopwatchWidget.style.bottom = 'auto';
-                stopwatchWidget.style.right = 'auto';
-                stopwatchWidget.style.left = `${initialLeft}px`;
-                stopwatchWidget.style.top = `${initialTop}px`;
+  // v3.0.4：只記錄目前位置，不再把定位從 bottom 改成 top（舊版這裡是跑位的主因）
+  const rect = stopwatchWidget.getBoundingClientRect();
+  initialLeft = rect.left;
+  initialTop = rect.top;
 
-                swDragHandle.style.cursor = 'grabbing';
-                
-                // 防止選取文字或滾動
-                if(e.cancelable && e.type === 'touchstart') e.preventDefault();
-            }
+  swDragHandle.style.cursor = 'grabbing';
+
+  // 防止選取文字或滾動
+  if (e.cancelable && e.type === 'touchstart') e.preventDefault();
+}
 
             function dragMove(e) {
-                if (!isDragging) return;
-                
-                if(e.type === 'touchmove') e.preventDefault(); // 防止手機畫面跟著滾動
+  if (!isDragging) return;
 
-                const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
-                const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+  if (e.type === 'touchmove') e.preventDefault();// 防止手機畫面跟著滾動
 
-                const deltaX = clientX - dragStartX;
-                const deltaY = clientY - dragStartY;
+  const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+  const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
 
-                let newLeft = initialLeft + deltaX;
-                let newTop = initialTop + deltaY;
+  const deltaX = clientX - dragStartX;
+  const deltaY = clientY - dragStartY;
 
-                // 邊界檢查 (防止拖出視窗)
-                const widgetRect = stopwatchWidget.getBoundingClientRect();
-                const windowWidth = window.innerWidth;
-                const windowHeight = window.innerHeight;
+  let newLeft = initialLeft + deltaX;
+  let newTop = initialTop + deltaY;
 
-                // 限制左邊界與右邊界
-                if (newLeft < 0) newLeft = 0;
-                if (newLeft + widgetRect.width > windowWidth) newLeft = windowWidth - widgetRect.width;
+  // 邊界檢查 (防止拖出視窗)
+  const widgetRect = stopwatchWidget.getBoundingClientRect();
+  const windowWidth = window.innerWidth;
+  const windowHeight = window.innerHeight;
 
-                // 限制上邊界與下邊界
-                if (newTop < 0) newTop = 0;
-                if (newTop + widgetRect.height > windowHeight) newTop = windowHeight - widgetRect.height;
+  if (newLeft < 0) newLeft = 0;
+  if (newLeft + widgetRect.width > windowWidth) newLeft = windowWidth - widgetRect.width;
+  if (newTop < 0) newTop = 0;
+  if (newTop + widgetRect.height > windowHeight) newTop = windowHeight - widgetRect.height;
 
-                stopwatchWidget.style.left = `${newLeft}px`;
-                stopwatchWidget.style.top = `${newTop}px`;
-            }
+  // v3.0.4：換算成 right / bottom 錨定，讓面板永遠「由下往上長」，控制按鈕位置固定不跑掉
+  stopwatchWidget.style.left = 'auto';
+  stopwatchWidget.style.top = 'auto';
+  stopwatchWidget.style.right = `${windowWidth - (newLeft + widgetRect.width)}px`;
+  stopwatchWidget.style.bottom = `${windowHeight - (newTop + widgetRect.height)}px`;
+}
 
             function dragEnd() {
                 isDragging = false;
@@ -1492,12 +1543,13 @@
             // --- Stopwatch Logic v2.2 ---
             
             function getCurrentTime() {
-                if (state.stopwatch.isRunning) {
-                    const now = Date.now();
-                    return state.stopwatch.elapsedTime + (now - state.stopwatch.startTime);
-                }
-                return state.stopwatch.elapsedTime;
-            }
+  if (state.stopwatch.isRunning) {
+    // v3.0.4：改用 performance.now()（可達 0.1 毫秒），不再使用 Date.now()（只有 1 毫秒）
+    const now = performance.now();
+    return roundToTenthMs(state.stopwatch.elapsedTime + (now - state.stopwatch.startTime));
+  }
+  return state.stopwatch.elapsedTime;
+}
 
             function updateStopwatchDisplay() {
                 const currentElapsed = getCurrentTime();
@@ -1505,14 +1557,17 @@
             }
 
             function renderLaps() {
-                swLapsList.innerHTML = '';
-                state.stopwatch.laps.forEach((time, index) => {
-                    const div = document.createElement('div');
-                    div.className = 'sw-lap-item';
-                    div.innerHTML = `<span class="sw-lap-rank">${index + 1}.</span><span class="sw-lap-time">${formatStopwatchTime(time)}</span>`;
-                    swLapsList.prepend(div); 
-                });
-            }
+  swLapsList.innerHTML = '';
+  state.stopwatch.laps.forEach((time,index) => {
+    const div = document.createElement('div');
+    div.className = 'sw-lap-item';
+    div.innerHTML = `<span class="sw-lap-rank">${index + 1}.</span><span class="sw-lap-time">${formatStopwatchTime(time)}</span>`;
+    // v3.0.4：改為正向排列 + appendChild（舊版 column-reverse + prepend 在 iOS 捲動會異常）
+    swLapsList.appendChild(div);
+  });
+  // v3.0.4：新增計次後自動捲到最新一筆
+  swLapsList.scrollTop = swLapsList.scrollHeight;
+}
 
             function triggerStopwatchFeedback() {
                 if (state.stopwatch.settings.sound) playBeep();
@@ -1644,31 +1699,31 @@ function updateStopwatchUIState() {
  }
 
             function startStopwatch() {
-                if (!state.stopwatch.isRunning) {
-                    triggerStopwatchFeedback();
-                    state.stopwatch.isRunning = true;
-                    state.stopwatch.startTime = Date.now();
-                    state.stopwatch.intervalId = requestAnimationFrame(function loop() {
-                        if (state.stopwatch.isRunning) {
-                            updateStopwatchDisplay();
-                            state.stopwatch.intervalId = requestAnimationFrame(loop);
-                        }
-                    });
-                    updateStopwatchUIState();
-                }
-            }
+  if (!state.stopwatch.isRunning) {
+    triggerStopwatchFeedback();
+    state.stopwatch.isRunning = true;
+    state.stopwatch.startTime = performance.now();// v3.0.4 高精度計時
+    state.stopwatch.intervalId = requestAnimationFrame(function loop() {
+      if (state.stopwatch.isRunning) {
+        updateStopwatchDisplay();
+        state.stopwatch.intervalId = requestAnimationFrame(loop);
+      }
+    });
+    updateStopwatchUIState();
+  }
+}
 
             function pauseStopwatch() {
-                if (state.stopwatch.isRunning) {
-                    triggerStopwatchFeedback();
-                    state.stopwatch.isRunning = false;
-                    cancelAnimationFrame(state.stopwatch.intervalId);
-                    const now = Date.now();
-                    state.stopwatch.elapsedTime += (now - state.stopwatch.startTime);
-                    updateStopwatchDisplay();
-                    updateStopwatchUIState();
-                }
-            }
+  if (state.stopwatch.isRunning) {
+    triggerStopwatchFeedback();
+    state.stopwatch.isRunning = false;
+    cancelAnimationFrame(state.stopwatch.intervalId);
+    const now = performance.now();// v3.0.4 高精度計時
+    state.stopwatch.elapsedTime = roundToTenthMs(state.stopwatch.elapsedTime + (now - state.stopwatch.startTime));
+    updateStopwatchDisplay();
+    updateStopwatchUIState();
+  }
+}
 
             function recordLap() {
                 if (state.stopwatch.isRunning) {
@@ -1680,16 +1735,16 @@ function updateStopwatchUIState() {
             }
 
             function stopStopwatch() {
-                if (state.stopwatch.isRunning) {
-                    triggerStopwatchFeedback();
-                    state.stopwatch.isRunning = false;
-                    cancelAnimationFrame(state.stopwatch.intervalId);
-                    const now = Date.now();
-                    state.stopwatch.elapsedTime += (now - state.stopwatch.startTime);
-                    updateStopwatchDisplay();
-                    updateStopwatchUIState();
-                }
-            }
+  if (state.stopwatch.isRunning) {
+    triggerStopwatchFeedback();
+    state.stopwatch.isRunning = false;
+    cancelAnimationFrame(state.stopwatch.intervalId);
+    const now = performance.now();// v3.0.4 高精度計時
+    state.stopwatch.elapsedTime = roundToTenthMs(state.stopwatch.elapsedTime + (now - state.stopwatch.startTime));
+    updateStopwatchDisplay();
+    updateStopwatchUIState();
+  }
+}
 
             function resetStopwatch(force = false) {
                const doReset = () => {
@@ -2061,46 +2116,32 @@ function updateStopwatchUIState() {
             }
 
             function handleLapSelected(ms) {
-                const totalCentiseconds = Math.floor(ms / 10);
-                const minutes = Math.floor(totalCentiseconds / 6000);
-                const remainingCentiseconds = totalCentiseconds % 6000;
-                const seconds = Math.floor(remainingCentiseconds / 100);
-                const centiseconds = remainingCentiseconds % 100;
-                
-                timeMin.value = minutes;
-                timeSec.value = seconds;
-                timeCs.value = centiseconds;
-                
-                hideLapSelectionMenu();
-                showToast('✅ 已帶入選擇的時間');
-            }
+  // v3.0.4：保留第 3、4 位尾數（未改動數字直接儲存時會完整保留）
+  setTimeInputFields(ms);
+  hideLapSelectionMenu();
+  showToast('✅ 已帶入選擇的時間');
+}
 
             function importStopwatchTime() {
-                if (state.stopwatch.isRunning) {
-                    showToast('⚠️ 請先停止碼表後再帶入', 'error');
-                    return;
-                }
+  if (state.stopwatch.isRunning) {
+    showToast('⚠️ 請先停止碼表後再帶入','error');
+    return;
+  }
 
-                // v2.2.0: If Continuous Mode and has laps -> Show Selection Menu
-                if (state.stopwatch.isContinuous && state.stopwatch.laps.length > 0) {
-                    showLapSelectionMenu();
-                    return;
-                }
+  // v2.2.0:連續計時且有分段 -> 顯示選單
+  if (state.stopwatch.isContinuous && state.stopwatch.laps.length > 0) {
+    showLapSelectionMenu();
+    return;
+  }
 
-                // Standard Mode Logic (Total Elapsed)
-                const ms = state.stopwatch.elapsedTime;
-                if (ms === 0) { showToast('⚠️ 碼表無時間', 'error'); return; }
+  // 標準模式（總時間）
+  const ms = state.stopwatch.elapsedTime;
+  if (ms === 0) { showToast('⚠️ 碼表無時間','error');return; }
 
-                const totalCentiseconds = Math.floor(ms / 10);
-                const minutes = Math.floor(totalCentiseconds / 6000);
-                const remainingCentiseconds = totalCentiseconds % 6000;
-                const seconds = Math.floor(remainingCentiseconds / 100);
-                const centiseconds = remainingCentiseconds % 100;
-                timeMin.value = minutes;
-                timeSec.value = seconds;
-                timeCs.value = centiseconds;
-                showToast('✅ 已載入單筆時間');
-            }
+  // v3.0.4：寫入三格並保留第 3、4 位尾數
+  setTimeInputFields(ms);
+  showToast('✅ 已載入單筆時間');
+}
 
             function importSplitTimes() {
                 if (!state.stopwatch.isContinuous) return;
@@ -2253,7 +2294,8 @@ function updateStopwatchUIState() {
                     tr.appendChild(tdName);
 
                     // Ranks
-                    const hasPlayersList = (event.players && event.players.length > 0);
+                    const detailRanks = getDetailRanks(event);
+const hasPlayersList = (event.players && event.players.length > 0);
                     const playerAssignments = event.playerAssignments || {};
 
                     for (let i = 1; i <= state.rankCount; i++) {
@@ -2297,7 +2339,7 @@ function updateStopwatchUIState() {
                             }
 
                             // 2. Time Display
-                            let timeHtml = `<span class="time-text">${formatMillis(timeInMs)}</span>`;
+                            let timeHtml = `<span class="time-text">${formatMillisHtml(timeInMs, detailRanks.has(i))}</span>`;
 
                             // 3. Assign Button
                             let btnHtml = '';
@@ -2674,38 +2716,71 @@ function deleteAllEvents() {
                 db.ref(`${APP_DATA_PATH}/events`).set([]).then(() => showToast('已刪除所有項目'));
             }
 
-            function openTimeInputModal(eventIndex, rank) {
-                const event = state.events[eventIndex];
-                if (!event) return;
-                state.editingTime = { eventIndex, rank };
-                timeModalTitle.textContent = `輸入 ${event.name} (第 ${rank} 名)`;
-                
-                // Reset View to Main Input
-                hideLapSelectionMenu();
+            // ===== v3.0.4：單筆時間輸入的「精細尾數」保真工具 =====
+function setTimeInputFields(ms) {
+  if (ms === undefined || ms === null || isNaN(ms)) {
+    timeInputForm.reset();
+    state.timeInputPrecise = null;
+  } else {
+    const totalCentiseconds = Math.floor(Math.round(ms * 10) / 100);// 截斷（與碼表顯示一致）
+    const minutes = Math.floor(totalCentiseconds / 6000);
+    const remainingCentiseconds = totalCentiseconds % 6000;
+    const seconds = Math.floor(remainingCentiseconds / 100);
+    const centiseconds = remainingCentiseconds % 100;
+    timeMin.value = minutes;
+    timeSec.value = seconds;
+    timeCs.value = centiseconds;
+    // 記住完整毫秒與當下三格的內容；若老師沒改數字，儲存時就用這個完整毫秒
+    state.timeInputPrecise = { ms: ms, values: [String(minutes), String(seconds), String(centiseconds)] };
+  }
+  updateTimePreciseHint();
+}
+function updateTimePreciseHint() {
+  const hint = document.getElementById('time-precise-hint');
+  if (!hint) return;
+  const p = state.timeInputPrecise;
+  const current = [timeMin.value, timeSec.value, timeCs.value];
+  const unchanged = !!p && p.values.every((v, i) => v === current[i]);
+  const hasTail = !!p && (Math.round(p.ms * 10) % 100 !== 0);
+  if (unchanged && hasTail) {
+    hint.textContent = `🔬 含精細尾數：${formatMillis(p.ms, true)}（未改動數字直接儲存，會保留完整尾數）`;
+    hint.classList.remove('hidden');
+  } else {
+    hint.textContent = '';
+    hint.classList.add('hidden');
+  }
+}
+function resolveTimeInputMs() {
+  const p = state.timeInputPrecise;
+  const current = [timeMin.value, timeSec.value, timeCs.value];
+  if (p && p.values.every((v, i) => v === current[i])) return p.ms;// 未改動 → 保留精細尾數
+  return parseTime(timeMin.value, timeSec.value, timeCs.value);// 有改動 → 以手動輸入為準
+}
 
-                // UI setup for buttons
-                if (state.stopwatch.isContinuous && state.stopwatch.laps.length > 0) {
-                    btnImportSplits.classList.remove('hidden');
-                    btnImportStopwatch.querySelector('span:last-child').textContent = '帶入碼表時間 (單筆)';
-                } else {
-                    btnImportSplits.classList.add('hidden');
-                    btnImportStopwatch.querySelector('span:last-child').textContent = '帶入碼表時間';
-                }
+function openTimeInputModal(eventIndex, rank) {
+  const event = state.events[eventIndex];
+  if (!event) return;
+  state.editingTime = { eventIndex, rank };
+  timeModalTitle.textContent = `輸入 ${event.name} (第 ${rank} 名)`;
 
-                const ms = (event.ranks && event.ranks[rank]) ? event.ranks[rank] : null;
-                if (ms !== undefined && ms !== null) {
-                    const totalCentiseconds = Math.round(ms / 10);
-                    timeMin.value = Math.floor(totalCentiseconds / 6000);
-                    const remainingCentiseconds = totalCentiseconds % 6000;
-                    timeSec.value = Math.floor(remainingCentiseconds / 100);
-                    timeCs.value = remainingCentiseconds % 100;
-                } else {
-                    timeInputForm.reset();
-                }
-                timeInputModal.classList.remove('hidden');
-                timeInputModal.classList.add('visible');
-                timeSec.focus();
-            }
+  // Reset View to Main Input
+  hideLapSelectionMenu();
+
+  // UI setup for buttons
+  if (state.stopwatch.isContinuous && state.stopwatch.laps.length > 0) {
+    btnImportSplits.classList.remove('hidden');
+    btnImportStopwatch.querySelector('span:last-child').textContent = '帶入碼表時間 (單筆)';
+  } else {
+    btnImportSplits.classList.add('hidden');
+    btnImportStopwatch.querySelector('span:last-child').textContent = '帶入碼表時間';
+  }
+
+  const ms = (event.ranks && event.ranks[rank]) ? event.ranks[rank] : null;
+  setTimeInputFields(ms);// v3.0.4：寫入三格並記住完整毫秒
+  timeInputModal.classList.remove('hidden');
+  timeInputModal.classList.add('visible');
+  timeSec.focus();
+}
             function closeTimeInputModal() {
                 timeInputModal.classList.remove('visible');
                 timeInputModal.classList.add('hidden');
@@ -2717,12 +2792,13 @@ function deleteAllEvents() {
                 btnDeleteTime.classList.add('bg-red-50', 'text-red-600');
             }
             function handleSaveTime(e) {
-                e.preventDefault();
-                if (!isFirebaseEnabled) return;
-                const { eventIndex, rank } = state.editingTime;
-                const totalMs = parseTime(timeMin.value, timeSec.value, timeCs.value);
-                db.ref(`${APP_DATA_PATH}/events/${eventIndex}/ranks/${rank}`).set(totalMs).then(() => closeTimeInputModal());
-            }
+  e.preventDefault();
+  if (!isFirebaseEnabled) return;
+  const { eventIndex,rank } = state.editingTime;
+  // v3.0.4：未改動三格數字時保留精細尾數（第 3、4 位）
+  const totalMs = resolveTimeInputMs();
+  db.ref(`${APP_DATA_PATH}/events/${eventIndex}/ranks/${rank}`).set(totalMs).then(() => closeTimeInputModal());
+}
             function handleDeleteTimeInternalLogic() {
                 if (!isFirebaseEnabled) return;
                 const { eventIndex, rank } = state.editingTime;
@@ -2943,7 +3019,7 @@ function loadCloudSnapshot(key) {
                             const pTime = (event.ranks && event.ranks[r]) ? event.ranks[r] : null;
                             
                             groupedData[baseName].push({
-                                rank: qRank,
+                                rank:qRank,detail:getDetailRanks(event).has(r),
                                 name: pName,
                                 time: pTime
                             });
@@ -2988,7 +3064,7 @@ function loadCloudSnapshot(key) {
                             // 處理時間 (Row B)
                             let safeTime = "";
                             if (player.time !== null) {
-                                const rawTime = formatMillis(player.time);
+                                const rawTime = formatMillis(player.time, player.detail);
                                 safeTime = rawTime.replace(/"/g, '""'); // 確保 16"58 格式正確
                             }
                             rowTime.push(`"${safeTime}"`);
@@ -3060,6 +3136,7 @@ function generateStaticHtml(reportTitle = "靜態報表") { // v2.7.5: 接收標
                 (state.events || []).forEach((event, index) => {
                     if (!event) return;
                     const eventRanks = event.ranks || {};
+const detailRanks = getDetailRanks(event);
                     const playerAssignments = event.playerAssignments || {}; 
                     
                     let allRanksFilled = true;
@@ -3084,7 +3161,7 @@ function generateStaticHtml(reportTitle = "靜態報表") { // v2.7.5: 接收標
                     lastTime = -1; 
                     for (let i = 1; i <= rankCount; i++) {
                         const timeInMs = eventRanks[i];
-                        const timeText = (timeInMs === undefined || timeInMs === null) ? "" : formatMillis(timeInMs);
+                        const timeText = (timeInMs === undefined || timeInMs === null) ? "" : formatMillisHtml(timeInMs, detailRanks.has(i));
                         let isError = false;
                         if (timeInMs !== undefined && timeInMs !== null) {
                             if (lastTime !== -1 && timeInMs < lastTime) isError = true;
@@ -3126,7 +3203,8 @@ function generateStaticHtml(reportTitle = "靜態報表") { // v2.7.5: 接收標
                     h1 { text-align: center; margin: 20px 0; font-size: 24px; color: #333; }
                     table { width: 100%; border-collapse: collapse; }
                     thead { background-color: #e5e7eb; color: #1f2937; }
-                    .static-player-tag { display: inline-block; font-size: 12px; color: #4b5563; background-color: #e5e7eb; padding: 1px 4px; border-radius: 4px; margin-bottom: 2px; }
+                    .time-tail{font-size:0.7em;color:#2563eb;font-weight:700;margin-left:1px;}
+.static-player-tag { display:inline-block; font-size: 12px; color: #4b5563; background-color: #e5e7eb; padding: 1px 4px; border-radius: 4px; margin-bottom: 2px; }
                 `;
                 // v2.7.5: 將 reportTitle 變數插入 HTML 標題中
                 return `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>終點計時報表</title><style>${staticStyles}</style></head><body><div class="container"><h1>🏅 蓮小終點計時組 - ${reportTitle}</h1><table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div></body></html>`;
@@ -3258,7 +3336,8 @@ function generateStaticHtml(reportTitle = "靜態報表") { // v2.7.5: 接收標
             btnCancelModal.addEventListener('click', closeEventModal);
             eventModal.addEventListener('click', (e) => e.target === eventModal && closeEventModal());
             eventForm.addEventListener('submit', handleSaveEvent);batchEventInput.addEventListener('input',updateBatchPreview);
-            timeInputForm.addEventListener('submit', handleSaveTime);
+            timeInputForm.addEventListener('submit',handleSaveTime);
+timeInputForm.addEventListener('input',updateTimePreciseHint);
             btnCancelTime.addEventListener('click', closeTimeInputModal);
             timeInputModal.addEventListener('click', (e) => e.target === timeInputModal && closeTimeInputModal());
             
@@ -3527,7 +3606,8 @@ function generateStaticHtml(reportTitle = "靜態報表") { // v2.7.5: 接收標
                         if (time !== undefined && time !== null) {
                             // 先清空該項目的舊狀態 (避免殘留)
                             updates[`${APP_DATA_PATH}/events/${eventIndex}/qualifyStatus/${rank}`] = null;
-                            updates[`${APP_DATA_PATH}/events/${eventIndex}/qualifyRank/${rank}`] = null; // v2.7.6 清除舊排名
+                            updates[`${APP_DATA_PATH}/events/${eventIndex}/qualifyRank/${rank}`] = null;
+updates[`${APP_DATA_PATH}/events/${eventIndex}/qualifyShowDetail/${rank}`] = null; // v2.7.6 清除舊排名
 
                             if (rank <= autoCount) {
                                 // 優先入選
@@ -3592,9 +3672,21 @@ function generateStaticHtml(reportTitle = "靜態報表") { // v2.7.5: 接收標
                 }
 
                 // 4. 執行批次寫入
-                db.ref().update(updates).then(() => {
-                    closeQualificationModal();
-                    showToast(`✅ 已對 ${targetEvents.length} 個項目完成擇優與排序`);
+                // v3.0.4：擇優比較時，前 2 位秒數相同者（同一批比較中）自動蓋章 qualifyShowDetail，之後顯示第 3、4 位尾數
+(function markDetailForTies() {
+  if (!SW_CONFIG.DETAIL_ON_QUALIFY) return;
+  const judged = {};
+  [...finalQualifiedList, ...wildcardPool].forEach(item => { judged[`${item.eventIndex}-${item.rank}`] = item; });
+  const csKey = (ms) => Math.floor(Math.round(ms * 10) / 100);
+  const count = {};
+  Object.values(judged).forEach(item => { const k = csKey(item.time); count[k] = (count[k] || 0) + 1; });
+  Object.values(judged).forEach(item => {
+    if (count[csKey(item.time)] >= 2) {
+      updates[`${APP_DATA_PATH}/events/${item.eventIndex}/qualifyShowDetail/${item.rank}`] = true;
+    }
+  });
+})();
+db.ref().update(updates).then(() => {closeQualificationModal();showToast(`✅ 已對 ${targetEvents.length} 個項目完成擇優與排序`);
                 });
             }
 
@@ -3610,7 +3702,8 @@ function generateStaticHtml(reportTitle = "靜態報表") { // v2.7.5: 接收標
                      if (state.events && state.events.length > 0) {
                          state.events.forEach((ev, idx) => {
                              if (ev.qualifyStatus) updates[`${APP_DATA_PATH}/events/${idx}/qualifyStatus`] = null;
-                             if (ev.qualifyRank) updates[`${APP_DATA_PATH}/events/${idx}/qualifyRank`] = null; // v2.7.6
+                             if (ev.qualifyRank) updates[`${APP_DATA_PATH}/events/${idx}/qualifyRank`] = null;
+if (ev.qualifyShowDetail) updates[`${APP_DATA_PATH}/events/${idx}/qualifyShowDetail`] = null; // v2.7.6
                          });
                      }
 
@@ -3710,7 +3803,7 @@ function generateStaticHtml(reportTitle = "靜態報表") { // v2.7.5: 接收標
             if (isFirebaseEnabled) {
                 setupFirebaseListeners();
                 listenForRemoteStart(); // v2.8.0 啟動託管監聽
-                showToast('v2.10.0 線上託管計時版載入完成', 'success');
+                showToast('v3.0.4 線上託管計時版載入完成','success');
             } else {
                 renderTable();
                 showToast('本機離線模式', 'error');
