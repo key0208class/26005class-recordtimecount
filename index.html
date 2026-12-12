@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>蓮小終點計時組 v3.0.4</title>
+    <title>蓮小終點計時組 v3.1.0</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     
@@ -16,7 +16,7 @@
         //
         //    👉 請確認您的 Firebase Config 設定
         //
-        /* ===== v3.0.4 可微調設定區（只需改下面的數字，單位與用途見註解）===== */
+        /* ===== v3.1.0 可微調設定區（只需改下面的數字，單位與用途見註解）===== */
 const SW_CONFIG = {
   // 一般模式：連續計次清單的最高高度（佔螢幕高度的 %）。超過就出現捲軸，不會把按鈕推出螢幕。
   LAPS_MAX_HEIGHT_VH: 26,
@@ -186,52 +186,89 @@ const firebaseConfig = {
 
         .admin-status { display: inline-flex; align-items: center; gap: 5px; font-size: 0.875rem; padding: 4px 10px; border-radius: 12px; font-weight: 500; background-color: #f3e8ff; color: #581c87; border: 1px solid #e9d5ff; }
         .admin-status svg { width: 1rem; height: 1rem; }
+
+        /* v3.1.0 三級權限角色徽章按鈕樣式 */
+        .role-status-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; padding: 5px 12px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; user-select: none; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .role-status-btn:hover { transform: translateY(-1px); filter: brightness(0.97); }
+        .role-badge-guest { background-color: #f3f4f6; color: #4b5563; border: 1px dashed #9ca3af; }
+        .role-badge-timer { background-color: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+        .role-badge-recorder { background-color: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .role-badge-admin { background-color: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
         
         .row-complete-highlight { background-color: #dcfce7 !important; }
         .row-complete-highlight:hover { background-color: #bbf7d0 !important; }
-/* === v2.9.2 迷你儀表板樣式 === */
+/* === v2.9.2 / v3.1.0 迷你儀表板樣式（面板限高 + 獨立捲動區） === */
         #sw-mini-dashboard {
-            background-color: rgba(31, 41, 55, 0.95);
-            border: 1px solid #4b5563;
-            border-bottom: none;
-            border-radius: 12px 12px 0 0;
-            padding: 8px 12px;
+            background-color: rgba(17, 24, 39, 0.97);
+            border: 1px solid #6b7280;
+            border-radius: 12px;
             width: 100%;
-            max-height: 150px; /* 限制高度，太多人時可捲動 */
-            overflow-y: auto;
+            box-sizing: border-box;
+            flex: 0 1 auto;
+            min-height: 92px;
+            max-height: min(210px, 28vh);
+            max-height: min(210px, 28dvh);
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            gap: 4px;
             font-size: 13px;
             color: #e5e7eb;
-            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
         }
-        #sw-mini-dashboard.hidden { display: none; }
-        .mini-status-row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed #374151; padding-bottom: 2px; }
+        #sw-mini-dashboard.hidden { display: none !important; }
+        .mini-dash-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 6px 12px; background-color: rgba(55, 65, 81, 0.7);
+            border-bottom: 1px solid #4b5563; font-size: 12px; font-weight: 700;
+            color: #ddd6fe; flex-shrink: 0;
+        }
+        .mini-dash-close {
+            background: none; border: none; color: #9ca3af; cursor: pointer;
+            font-size: 12px; padding: 0 4px; line-height: 1.2;
+        }
+        .mini-dash-close:hover { color: #ffffff; }
+        .mini-dash-scroll {
+            flex: 1 1 auto; min-height: 0;
+            overflow-y: auto; overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch; touch-action: pan-y;
+            padding: 6px 12px; display: flex; flex-direction: column; gap: 4px;
+        }
+        .mini-status-row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed #374151; padding: 3px 0; flex-shrink: 0; }
         .mini-status-row:last-child { border-bottom: none; }
         .mini-icon { margin-right: 6px; font-size: 12px; }
         .mini-name { font-weight: bold; color: #fff; margin-right: auto; margin-left: 4px; }
         .mini-role { color: #9ca3af; font-size: 11px; }
-        .mini-state { font-size: 11px; padding: 1px 4px; border-radius: 4px; }
+        .mini-state { font-size: 11px; padding: 1px 4px; border-radius: 4px; flex-shrink: 0; }
         .state-ready { color: #4ade80; background: rgba(74, 222, 128, 0.1); } /* 綠色 已託管 */
         .state-offline { color: #9ca3af; } /* 灰色 未上線 */
-        /* === 懸浮碼表樣式 v2.1 === */
+        /* === 懸浮碼表樣式 v3.1.0（手機限高防溢出） === */
         #stopwatch-widget {
+            --sw-bottom-offset: 20px;
             position: fixed; bottom: 20px; right: 20px; z-index: 50; 
-            display: flex; flex-direction: column; align-items: end; gap: 8px;
+            display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+            max-height: calc(100vh - var(--sw-bottom-offset, 20px) - 12px);
+            max-height: calc(100dvh - var(--sw-bottom-offset, 20px) - 12px);
+            max-width: calc(100vw - 16px);
+            box-sizing: border-box;
         }
         
         .sw-main-panel {
             background-color: #1f2937; /* 深灰底色 */
             color: #f3f4f6;           /* 亮白文字 */
             border-radius: 16px;
-            padding: 16px;
+            padding: 14px 16px;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
             border: 2px solid #374151;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
             transform-origin: bottom right;
-            min-width: 260px;
+            min-width: min(304px, calc(100vw - 24px));
+            max-width: calc(100vw - 20px);
+            box-sizing: border-box;
             position: relative;
+            display: flex;
+            flex-direction: column;
+            flex: 0 1 auto;
+            min-height: 0;
         }
         
         .sw-main-panel.minimized {
@@ -241,6 +278,7 @@ const firebaseConfig = {
         .sw-header {
             display: flex; justify-content: space-between; align-items: center;
             margin-bottom: 8px; border-bottom: 1px solid #4b5563; padding-bottom: 4px;
+            flex-shrink: 0;
         }
 
         .sw-settings-btn {
@@ -262,40 +300,49 @@ const firebaseConfig = {
         .sw-drag-handle:hover { color: #ffffff; }
         .sw-settings-btn:hover { color: #ffffff; }
         
-        /* 設定選單 Popover */
+        /* v3.1.0 設定選單 Popover：左右雙欄（左三項、右三項）避免超出手機畫面 */
         .sw-settings-menu {
-            position: absolute; top: 40px; left: 10px;
-            background-color: #374151; border: 1px solid #4b5563;
-            border-radius: 8px; 
-            /* 修正：將 padding 調整回統一的 12px，新的標頭會佔用空間 */
-            padding: 12px; 
-            display: flex; flex-direction: column; gap: 10px;
-            z-index: 60; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-            width: 160px; /* 稍微加寬 */
+            position: absolute; top: 42px; left: 6px; right: 6px;
+            background-color: #374151; border: 1px solid #6b7280;
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: flex; flex-direction: column; gap: 8px;
+            z-index: 60; box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+            width: auto; min-width: 276px; max-width: calc(100vw - 28px);
+            box-sizing: border-box;
         }
         .sw-settings-menu.hidden { display: none; }
+        .sw-settings-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start;
+        }
+        .sw-settings-col {
+            display: flex; flex-direction: column; gap: 8px; min-width: 0;
+        }
+        .sw-settings-col:first-child {
+            padding-right: 8px; border-right: 1px solid rgba(255,255,255,0.12);
+        }
         
         .sw-setting-item {
-            display: flex; align-items: center; justify-content: space-between;
-            color: #d1d5db; font-size: 0.85rem;
-            border-bottom: 1px solid rgba(255,255,255,0.1); /* 增加分隔線 */
-            padding-bottom: 6px;
+            display: flex; align-items: center; justify-content: space-between; gap: 4px;
+            color: #e5e7eb; font-size: 0.78rem; white-space: nowrap;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 5px;
         }
-        .sw-setting-item:last-child { border-bottom: none; }
+        .sw-setting-item:last-child { border-bottom: none; padding-bottom: 0; }
         /* Toggle Switch */
         .toggle-checkbox { display: none; }
         .toggle-label {
-            width: 36px; height: 20px; background-color: #6b7280; border-radius: 9999px;
-            position: relative; cursor: pointer; transition: background-color 0.2s;
+            width: 34px; height: 18px; background-color: #6b7280; border-radius: 9999px;
+            position: relative; cursor: pointer; transition: background-color 0.2s; flex-shrink: 0;
         }
         .toggle-checkbox:checked + .toggle-label { background-color: #10b981; }
         .toggle-label::after {
-            content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+            content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
             background-color: white; border-radius: 50%; transition: transform 0.2s;
         }
         .toggle-checkbox:checked + .toggle-label::after { transform: translateX(16px); }
 
-        /* v3.0.3 連續計時模式徽章 */
+        /* v3.0.3 連續計時模式徽章 & v3.1.0 鳴槍手徽章 */
         .sw-mode-badge {
             display: inline-block; padding: 0 5px; margin-left: 2px;
             font-size: 0.65rem; font-weight: 700; line-height: 1.1rem; color: #fff;
@@ -303,6 +350,13 @@ const firebaseConfig = {
             white-space: nowrap; user-select: none;
         }
         .sw-mode-badge.hidden { display: none; }
+        .sw-starter-badge {
+            display: inline-block; padding: 0 5px; margin-left: 2px;
+            font-size: 0.65rem; font-weight: 700; line-height: 1.1rem; color: #fef08a;
+            background: #dc2626; border: 1px solid #fde047; border-radius: 4px; vertical-align: middle;
+            white-space: nowrap; user-select: none;
+        }
+        .sw-starter-badge.hidden { display: none; }
 
         .sw-time-display {
             font-family: 'Courier New', Courier, monospace;
@@ -311,6 +365,7 @@ const firebaseConfig = {
             color: #60a5fa; text-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
             font-variant-numeric: tabular-nums;
             line-height: 1;
+            flex-shrink: 0;
         }
         
         /* ===== v3.0.4：計次清單高度上限（數值於 SW_CONFIG 微調）＆ 精細尾數樣式 ===== */
@@ -324,15 +379,17 @@ const firebaseConfig = {
             background: rgba(0,0,0,0.2); border-radius: 6px;
             font-family: 'Courier New', monospace;
             font-size: 0.85rem; color: #e5e7eb;
-            display:flex; flex-direction:column; 
+            display:flex; flex-direction:column;
+            flex: 0 1 auto; min-height: 48px;
         }
+        .sw-laps-container.hidden { display: none !important; }
         
         .sw-lap-item { display: flex; justify-content: space-between; border-bottom: 1px dashed #374151; padding: 2px 4px; }
         .sw-lap-item:last-child { border-bottom: none; }
         .sw-lap-rank { color: #9ca3af; margin-right: 8px; }
         .sw-lap-time { color: #fbbf24; font-weight: bold; }
 
-        .sw-controls { display: flex; justify-content: center; gap: 12px; }
+        .sw-controls { display: flex; justify-content: center; gap: 12px; flex-shrink: 0; }
 
         .sw-btn {
             width: 56px; height: 56px; border-radius: 50%;
@@ -362,6 +419,7 @@ const firebaseConfig = {
             display: flex; align-items: center; justify-content: center;
             cursor: pointer; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
             transition: all 0.3s; border: 2px solid white; z-index: 51;
+            flex-shrink: 0;
         }
         .sw-toggle-btn:hover { background-color: #1d4ed8; transform: scale(1.05); }
         .sw-toggle-btn.active { background-color: #ef4444; }
@@ -444,8 +502,8 @@ const firebaseConfig = {
         }
 		/* v2.7.2 修正：確保確認視窗在最上層 (高於擇優視窗的 z-85) */
         #custom-confirm-modal { z-index: 100 !important; }
-    /* ===== v3.0.2 放大啟動鈕（僅於設定開啟時顯示）===== */
-.sw-big-start { width:100%;height:33vh;min-height:120px;margin-top:12px;border-radius:16px;border:3px solid #fde047;background-color:#10b981;color:white;font-size:2rem;font-weight:800;letter-spacing:0.08em;box-shadow:0 6px 14px rgba(0,0,0,0.35);cursor:pointer;transition:background-color 0.2s,transform 0.1s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+    /* ===== v3.0.2 / v3.1.0 放大啟動鈕（支援彈性限高縮放，避免手機託管清單被擠出螢幕頂部）===== */
+.sw-big-start { width:100%;height:28vh;height:28dvh;min-height:96px;flex:0 1 28dvh;margin-top:10px;border-radius:16px;border:3px solid #fde047;background-color:#10b981;color:white;font-size:1.85rem;font-weight:800;letter-spacing:0.08em;box-shadow:0 6px 14px rgba(0,0,0,0.35);cursor:pointer;transition:background-color 0.2s,transform 0.1s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 .sw-big-start.hidden { display:none !important;}
 .sw-big-start:hover { filter:brightness(1.08);}
 .sw-big-start:active { transform:scale(0.98);}
@@ -454,8 +512,8 @@ const firebaseConfig = {
 .sw-big-start.sw-big-pause { background-color:#f59e0b;border-color:#fef3c7;}
 .sw-big-start.sw-big-cancel { background-color:#8b5cf6;border-color:#ddd6fe;}
 .sw-main-panel.sw-big-mode { box-sizing:border-box;width:min(calc(100vw - 24px),420px);min-width:0;max-width:calc(100vw - 24px);}
-/* ===== v3.0.2 連續計時分割大按鈕（僅於「放大啟動鈕」開啟 + 連續計時 + 計時中顯示）===== */
-.sw-big-split { display:grid;grid-template-columns:2fr 1fr;gap:10px;width:100%;height:33vh;min-height:120px;margin-top:12px;}
+/* ===== v3.0.2 / v3.1.0 連續計時分割大按鈕（僅於「放大啟動鈕」開啟 + 連續計時 + 計時中顯示）===== */
+.sw-big-split { display:grid;grid-template-columns:2fr 1fr;gap:10px;width:100%;height:28vh;height:28dvh;min-height:96px;flex:0 1 28dvh;margin-top:10px;}
 .sw-big-split.hidden { display:none !important;}
 .sw-big-split-lap,.sw-big-split-pause { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%;border-radius:16px;border:3px solid #fde047;color:white;font-weight:800;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,0.35);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform 0.1s,filter 0.2s;}
 .sw-big-split-lap { background-color:#2563eb;border-color:#93c5fd;min-width:0;}
@@ -477,19 +535,20 @@ const firebaseConfig = {
 
         <div id="sw-panel" class="sw-main-panel minimized">
             <div class="sw-header">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5">
                     <button id="sw-settings-toggle" class="sw-settings-btn" title="設定">⚙️</button>
                     <span id="sw-mode-badge" class="sw-mode-badge hidden" title="連續計時模式已開啟">連續</span>
+                    <span id="sw-starter-badge" class="sw-starter-badge hidden" title="鳴槍手模式已開啟">鳴槍</span>
                     <div id="sw-drag-handle" class="sw-drag-handle" title="按住拖移視窗">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path></svg>
                     </div>
                 </div>
                 <div class="flex flex-col items-end gap-1">
-                    <div id="sw-host-count-display" class="sw-host-info hidden" title="點擊展開/收合詳細名單" onclick="toggleMiniDashboard()">
+                    <div id="sw-host-count-display" class="sw-host-info hidden" title="點擊展開/收合詳細託管名單" onclick="toggleMiniDashboard()">
                         <span class="animate-pulse">📡</span> <span id="sw-host-num">0</span>人
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="text-[10px] text-gray-500">v3.0.4</span>
+                        <span class="text-[10px] text-gray-500">v3.1.0</span>
                         <div id="current-identity-display" class="sw-identity-tag empty" title="點擊重置身份">
                             未簽到
                         </div>
@@ -498,38 +557,47 @@ const firebaseConfig = {
             </div>
             
            <div id="sw-settings-menu" class="sw-settings-menu hidden">
-                
-                <div class="flex justify-between items-center w-full pb-2 border-b border-gray-600 mb-2">
-                    <span class="text-sm font-bold text-gray-200">設定</span>
-                    <button id="sw-settings-close" class="sw-settings-close" title="關閉設定">✖</button>
+                <div class="flex justify-between items-center w-full pb-1.5 border-b border-gray-500">
+                    <span class="text-xs font-bold text-gray-200">⚙️ 碼表設定</span>
+                    <button type="button" id="sw-settings-close" class="sw-settings-close" title="關閉設定">✖</button>
                 </div>
 
-                <div class="sw-setting-item">
-                    <span>🔊 音效</span>
-                    <input type="checkbox" id="toggle-sound" class="toggle-checkbox">
-                    <label for="toggle-sound" class="toggle-label"></label>
+                <div class="sw-settings-grid">
+                    <div class="sw-settings-col">
+                        <div class="sw-setting-item">
+                            <span>🔊 音效</span>
+                            <input type="checkbox" id="toggle-sound" class="toggle-checkbox">
+                            <label for="toggle-sound" class="toggle-label"></label>
+                        </div>
+                        <div class="sw-setting-item">
+                            <span>📳 震動</span>
+                            <input type="checkbox" id="toggle-vibration" class="toggle-checkbox">
+                            <label for="toggle-vibration" class="toggle-label"></label>
+                        </div>
+                        <div class="sw-setting-item">
+                            <span title="開啟後顯示託管按鈕">📡 託管模式</span>
+                            <input type="checkbox" id="toggle-hosting-mode" class="toggle-checkbox">
+                            <label for="toggle-hosting-mode" class="toggle-label"></label>
+                        </div>
+                    </div>
+                    <div class="sw-settings-col">
+                        <div class="sw-setting-item">
+                            <span>🔄 連續計時</span>
+                            <input type="checkbox" id="toggle-continuous" class="toggle-checkbox">
+                            <label for="toggle-continuous" class="toggle-label"></label>
+                        </div>
+                        <div class="sw-setting-item">
+                            <span title="開啟後，面板下方會出現放大的啟動鍵">🔘 放大啟動</span>
+                            <input type="checkbox" id="toggle-big-start" class="toggle-checkbox">
+                            <label for="toggle-big-start" class="toggle-label"></label>
+                        </div>
+                        <div class="sw-setting-item">
+                            <span title="開啟後可統一發令啟動所有已託管的碼表">🔫 鳴槍手</span>
+                            <input type="checkbox" id="toggle-starter-mode" class="toggle-checkbox">
+                            <label for="toggle-starter-mode" class="toggle-label"></label>
+                        </div>
+                    </div>
                 </div>
-                <div class="sw-setting-item">
-                    <span>📳 震動</span>
-                    <input type="checkbox" id="toggle-vibration" class="toggle-checkbox">
-                    <label for="toggle-vibration" class="toggle-label"></label>
-                </div>
-                <div class="sw-setting-item">
-                    <span title="開啟後顯示託管按鈕">📡 託管模式</span>
-                    <input type="checkbox" id="toggle-hosting-mode" class="toggle-checkbox">
-                    <label for="toggle-hosting-mode" class="toggle-label"></label>
-                </div>
-                <div class="sw-setting-item">
-                    <span>🔄 連續計時</span>
-                    <input type="checkbox" id="toggle-continuous" class="toggle-checkbox">
-                    <label for="toggle-continuous" class="toggle-label"></label>
-                
-                </div>
- <div class="sw-setting-item">
- <span title="開啟後，面板下方會出現放大的啟動鍵（原小按鈕仍可使用）">🔘 放大啟動鈕</span>
- <input type="checkbox" id="toggle-big-start" class="toggle-checkbox">
- <label for="toggle-big-start" class="toggle-label"></label>
- </div>
             </div>
 
             <div id="sw-laps-list" class="sw-laps-container hidden"></div>
@@ -562,7 +630,7 @@ const firebaseConfig = {
         
         <header class="mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3 flex-wrap">
-                <h1 class="text-3xl font-bold text-gray-800 tracking-tight">🏅 蓮小終點計時組 <span class="text-sm font-normal text-gray-500 align-middle">v3.0.4</span></h1>
+                <h1 class="text-3xl font-bold text-gray-800 tracking-tight">🏅 蓮小終點計時組 <span class="text-sm font-normal text-gray-500 align-middle">v3.1.0</span></h1>
                 
                 <div id="connection-status-container" class="no-print">
                     <div class="connection-status status-disconnected">
@@ -571,12 +639,11 @@ const firebaseConfig = {
                     </div>
                 </div>
                 
-                <div id="admin-mode-badge" class="hidden no-print">
-                    <div class="admin-status">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"></path></svg>
-                        <span>管理者模式</span>
-                    </div>
-                </div>
+                <button type="button" id="role-status-btn" class="role-status-btn role-badge-guest no-print" title="點擊登入或切換操作權限">
+                    <span id="role-status-icon">🔒</span>
+                    <span id="role-status-text">未登入 (點擊登入)</span>
+                </button>
+                <div id="admin-mode-badge" class="hidden"></div>
 
                 <div id="cloud-snapshots-container" class="flex flex-wrap gap-2 items-center"></div>
             </div>
@@ -587,12 +654,12 @@ const firebaseConfig = {
                 </button>
                 <div class="h-6 w-px bg-gray-300 mx-1 hidden" id="qualify-divider"></div>
                 
-                <span class="text-gray-700 mr-2 font-medium">顯示名次：</span>
-                <button id="btn-rank-minus" class="bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-full w-8 h-8 flex items-center justify-center transition duration-200">
+                <span class="text-gray-700 mr-1 font-medium">顯示名次：</span>
+                <button id="btn-rank-minus" class="hidden bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-full w-8 h-8 flex items-center justify-center transition duration-200" title="減少顯示名次 (管理員)">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
                 </button>
                 <span id="rank-count-display" class="mx-2 text-lg font-bold text-blue-600 w-8 text-center">7</span>
-                <button id="btn-rank-plus" class="bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-full w-8 h-8 flex items-center justify-center transition duration-200">
+                <button id="btn-rank-plus" class="hidden bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-full w-8 h-8 flex items-center justify-center transition duration-200" title="增加顯示名次 (管理員)">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                 </button>
             </div>
@@ -605,8 +672,26 @@ const firebaseConfig = {
                     <tbody id="events-table-body" class="text-gray-700"></tbody>
                 </table>
             </div>
-            <footer class="p-4 border-t border-gray-200 no-print">
-                <button id="btn-open-modal" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center gap-2 shadow-sm">
+            <footer id="events-table-footer" class="hidden p-4 border-t border-gray-200 no-print space-y-4">
+                <div id="all-complete-banner" class="hidden p-4 sm:p-5 rounded-xl bg-gradient-to-r from-emerald-50 to-green-100 border-2 border-emerald-400 shadow-md">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-center sm:text-left">
+                            <h3 class="text-xl font-extrabold text-emerald-800 flex items-center justify-center sm:justify-start gap-2">
+                                <span>🎉 所有賽程已完成！</span>
+                            </h3>
+                            <p id="all-complete-snapshot-info" class="text-sm text-emerald-700 mt-1">請立即保存雲端快照並匯出網頁版報表，避免成績遭覆蓋或遺失。</p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+                            <button type="button" id="btn-complete-overwrite" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-5 rounded-lg shadow transition flex items-center justify-center gap-2 whitespace-nowrap">
+                                <span>💾 覆蓋目前快照</span>
+                            </button>
+                            <button type="button" id="btn-complete-export-html" class="flex-1 sm:flex-initial bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-5 rounded-lg shadow transition flex items-center justify-center gap-2 whitespace-nowrap">
+                                <span>🌐 匯出網頁版</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button id="btn-open-modal" class="hidden w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition duration-200 flex items-center justify-center gap-2 shadow-sm">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <span>新增項目</span>
                 </button>
@@ -640,7 +725,7 @@ const firebaseConfig = {
                         <div>
                             <label for="select-event" class="block text-sm font-medium text-gray-700 mb-1">項目</label>
                             <select id="select-event" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border">
-                                <option value="60M">60M</option><option value="100M">100M</option><option value="200M">200M</option><option value="400M接力">400M接力</option><option value_A="大隊接力A">大隊接力A</option><option value="大隊接力B">大隊接力B</option><option value="趣味競賽">趣味競賽</option>
+                                <option value="60M">60M</option><option value="100M">100M</option><option value="200M">200M</option><option value="400M接力">400M接力</option><option value="大隊接力A">大隊接力A</option><option value="大隊接力B">大隊接力B</option><option value="趣味競賽">趣味競賽</option>
                             </select>
                         </div>
                     </div>
@@ -675,19 +760,19 @@ const firebaseConfig = {
     <div id="edit-event-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[60] p-4 no-print">
         <div class="modal-content bg-white rounded-xl shadow-2xl w-full max-w-md p-6 sm:p-8 transform">
             <header class="flex justify-between items-center mb-6">
-                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">📝 編輯項目</h2>
+                <h2 id="edit-event-modal-title" class="text-xl font-bold text-gray-800 flex items-center gap-2">📝 編輯項目</h2>
                 <button id="btn-close-edit-modal" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </header>
             
             <form id="edit-event-form" class="space-y-6">
-                <div>
+                <div id="edit-event-name-group">
                     <label for="edit-event-name" class="block text-sm font-bold text-gray-700 mb-1">項目名稱</label>
                     <input type="text" id="edit-event-name" class="w-full rounded-lg border-2 border-blue-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 text-lg text-gray-800" placeholder="項目名稱">
                 </div>
 
-                <div>
+                <div id="edit-event-index-group">
                     <label for="edit-event-index" class="block text-sm font-bold text-gray-700 mb-1">調整序號 (總數: <span id="total-events-count">0</span>)</label>
                     <div class="flex items-center justify-center gap-3">
                         <button type="button" id="btn-decrease-index" class="w-12 h-12 rounded-lg bg-gray-100 text-gray-600 hover:bg-blue-100 hover:text-blue-600 flex items-center justify-center border border-gray-300 text-xl font-bold transition">⬆️</button>
@@ -705,7 +790,7 @@ const firebaseConfig = {
                         <textarea id="edit-event-players" rows="3" class="w-full rounded-lg border-2 border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 text-sm" placeholder="請輸入選手姓名，以空格或換行分隔 (例: 601王小明 602李大華)"></textarea>
                         <p class="text-xs text-gray-500 mt-1 text-right">輸入後，成績欄位將出現 + 號供選取</p>
                     </div>
-                    <div class="flex gap-3">
+                    <div id="edit-event-admin-actions" class="flex gap-3">
                         <button type="button" id="btn-duplicate-event" class="flex-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 font-bold py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition">
                             <span>📋</span> 複製此項目
                         </button>
@@ -885,17 +970,24 @@ const firebaseConfig = {
         </div>
     </div>
     <div id="password-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[80] p-4 no-print">
-        <div class="modal-content bg-white rounded-xl shadow-2xl w-full max-w-xs p-6 sm:p-8 transform">
-            <h2 class="text-xl font-bold text-gray-800 mb-6">🔒 需要權限</h2>
+        <div class="modal-content bg-white rounded-xl shadow-2xl w-full max-w-sm p-6 sm:p-8 transform">
+            <h2 id="password-modal-title" class="text-xl font-bold text-gray-800 mb-2">🔑 權限登入</h2>
+            <p id="password-current-role-info" class="text-xs text-gray-500 mb-3">目前狀態：未登入（僅檢視）</p>
+            <div id="password-required-hint" class="hidden mb-4 p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-800 font-medium leading-relaxed"></div>
             <form id="password-form">
                 <div>
-                    <label for="password-input" class="block text-sm font-medium text-gray-700 mb-1">請輸入密碼</label>
-                    <input type="password" id="password-input" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2 border">
+                    <label for="password-input" class="block text-sm font-medium text-gray-700 mb-1">請輸入權限密碼（計時員 / 紀錄組 / 管理員）</label>
+                    <input type="password" id="password-input" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-2.5 border" placeholder="輸入密碼以登入或切換身份" autocomplete="off">
                     <p id="password-error" class="text-red-500 text-sm mt-2 hidden">密碼錯誤</p>
                 </div>
-                <div class="flex justify-end gap-3 pt-6">
-                    <button type="button" id="btn-cancel-password" class="bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium py-2 px-5 rounded-lg transition duration-200">取消</button>
-                    <button type="submit" class="bg-blue-600 text-white hover:bg-blue-700 font-medium py-2 px-5 rounded-lg transition duration-200">確認</button>
+                <div class="flex flex-col gap-2 pt-6">
+                    <div class="flex justify-end gap-3">
+                        <button type="button" id="btn-cancel-password" class="bg-gray-100 text-gray-700 hover:bg-gray-200 font-medium py-2 px-5 rounded-lg transition duration-200">取消</button>
+                        <button type="submit" class="bg-blue-600 text-white hover:bg-blue-700 font-medium py-2 px-5 rounded-lg transition duration-200">確認登入</button>
+                    </div>
+                    <button type="button" id="btn-logout-role" class="hidden w-full mt-2 bg-gray-50 text-red-600 hover:bg-red-50 border border-red-200 font-medium py-2 px-4 rounded-lg transition duration-200 text-sm">
+                        🚪 登出目前權限（改為僅檢視）
+                    </button>
                 </div>
             </form>
         </div>
@@ -1061,8 +1153,13 @@ const firebaseConfig = {
                 confirmCallback: null, confirmInterval: null, 
                 deleteTimeConfirmation: false, deleteTimeTimeout: null,
                 passwordCallback: null,
+                requiredRoles: null,
+                authRole: 'guest', // 'guest' | 'timer' | 'recorder' | 'admin'
                 isAdminAuthenticated: false,
                 editingEventIndex: null,
+                hostingClients: {},
+                lastSnapshotsSnap: null,
+                wasAllComplete: false,
                 // v2.9.0 新增身份與裝置資訊
                 deviceId: null, 
                 identity: { name: null, role: null, rank: null }, 
@@ -1078,7 +1175,9 @@ const firebaseConfig = {
                     settings: {
                         sound: false,
                         vibration: false,
-                        hostingMode:false,bigStart:false 
+                        hostingMode: false,
+                        bigStart: false,
+                        starterMode: false
                     }
                 }
             };
@@ -1089,6 +1188,22 @@ const firebaseConfig = {
                     var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
                     return v.toString(16);
                 });
+            }
+
+            function syncSettingsCheckboxes() {
+                const s = state.stopwatch.settings;
+                const elSound = document.getElementById('toggle-sound');
+                const elVib = document.getElementById('toggle-vibration');
+                const elHost = document.getElementById('toggle-hosting-mode');
+                const elBig = document.getElementById('toggle-big-start');
+                const elStarter = document.getElementById('toggle-starter-mode');
+                const elCont = document.getElementById('toggle-continuous');
+                if (elSound) elSound.checked = !!s.sound;
+                if (elVib) elVib.checked = !!s.vibration;
+                if (elHost) elHost.checked = !!s.hostingMode;
+                if (elBig) elBig.checked = !!s.bigStart;
+                if (elStarter) elStarter.checked = !!s.starterMode;
+                if (elCont) elCont.checked = !!state.stopwatch.isContinuous;
             }
 
             function initLocalStorageState() {
@@ -1109,26 +1224,24 @@ const firebaseConfig = {
                     } catch (e) { console.error('Identity parse error', e); }
                 }
 
-                // 3. 恢復設定 (Settings)
+                // 3. 恢復設定 (Settings) - v3.1.0 修正：DOM 元素備妥後同步勾選並立即刷新碼表按鈕狀態，解決託管按鈕偶發消失 Bug
                 const storedSettings = localStorage.getItem('sw_settings');
                 if (storedSettings) {
                     try {
                         const saved = JSON.parse(storedSettings);
-                        state.stopwatch.settings = { ...state.stopwatch.settings, ...saved };
-                        // 同步 checkbox
-                        document.getElementById('toggle-sound').checked = state.stopwatch.settings.sound;
-                        document.getElementById('toggle-vibration').checked = state.stopwatch.settings.vibration;
-                        document.getElementById('toggle-hosting-mode').checked = state.stopwatch.settings.hostingMode;document.getElementById('toggle-big-start').checked = !!state.stopwatch.settings.bigStart;syncBigStartButton();
-                        // 若設定為託管模式，且有身份，則自動嘗試重連託管
-                        if(state.stopwatch.settings.hostingMode && localStorage.getItem('sw_is_hosting') === 'true') {
-                            // 稍後在 DOMContentLoaded 底部執行 autoReconnect
-                        }
-                    } catch (e) {}
+                        state.stopwatch.settings = {
+                            ...state.stopwatch.settings,
+                            sound: !!saved.sound,
+                            vibration: !!saved.vibration,
+                            hostingMode: !!saved.hostingMode,
+                            bigStart: !!saved.bigStart,
+                            starterMode: !!saved.starterMode
+                        };
+                    } catch (e) { console.error('Settings parse error', e); }
                 }
+                syncSettingsCheckboxes();
+                updateStopwatchUIState();
             }
-
-            // v2.9.1 修正：在 state 宣告後才執行初始化
-            initLocalStorageState();
 
             // --- DOM Elements ---
             const rankCountDisplay = document.getElementById('rank-count-display');
@@ -1242,9 +1355,33 @@ const firebaseConfig = {
             const toggleSound = document.getElementById('toggle-sound');
             const toggleVibration = document.getElementById('toggle-vibration');
             const toggleHostingMode = document.getElementById('toggle-hosting-mode'); // v2.8.2 新增
+            const toggleStarterMode = document.getElementById('toggle-starter-mode'); // v3.1.0 新增
             const toggleContinuous = document.getElementById('toggle-continuous');
-// v2.9.2 修改：支援自訂 ID 與角色名稱傳入
+
+            // v3.1.0 Role & Completion Elements
+            const roleStatusBtn = document.getElementById('role-status-btn');
+            const roleStatusIcon = document.getElementById('role-status-icon');
+            const roleStatusText = document.getElementById('role-status-text');
+            const passwordModalTitle = document.getElementById('password-modal-title');
+            const passwordCurrentRoleInfo = document.getElementById('password-current-role-info');
+            const passwordRequiredHint = document.getElementById('password-required-hint');
+            const btnLogoutRole = document.getElementById('btn-logout-role');
+            const eventsTableFooter = document.getElementById('events-table-footer');
+            const allCompleteBanner = document.getElementById('all-complete-banner');
+            const allCompleteSnapshotInfo = document.getElementById('all-complete-snapshot-info');
+            const btnCompleteOverwrite = document.getElementById('btn-complete-overwrite');
+            const btnCompleteExportHtml = document.getElementById('btn-complete-export-html');
+
+            // v2.9.2 / v3.1.0 修改：支援自訂 ID 與角色名稱傳入，並要求計時員或管理員權限
             window.handleIdentityCheckin = function(id, name, roleName) {
+                if (!canCheckin()) {
+                    if (state.authRole === 'guest') {
+                        requireRole(['timer', 'admin'], () => window.handleIdentityCheckin(id, name, roleName), '裁判簽到需要「計時員」或「管理員」權限');
+                    } else {
+                        showToast('⚠️ 裁判簽到需「計時員」或「管理員」權限', 'error');
+                    }
+                    return;
+                }
                 // 檢查是否已簽到為此人
                 if (state.identity.id == id && state.identity.name === name) {
                     if (confirm(`您目前已簽到為：${name} (${roleName})\n確定要登出身份嗎？`)) {
@@ -1253,7 +1390,7 @@ const firebaseConfig = {
                     return;
                 }
 
-                if (confirm(`確定要將此裝置設定為：\n\n👮 ${name} (${roleName})\n\n設定後，託管時管理員將能識別您的身份。`)) {
+                if (confirm(`確定要將此裝置設定為：\n\n👮 ${name} (${roleName})\n\n設定後，託管時可識別您的身份。`)) {
                     state.identity = { id: id, name: name, role: roleName, rank: parseInt(id) || 999 }; // 若 ID 非數字則 Rank 設為 999
                     localStorage.setItem('sw_identity', JSON.stringify(state.identity));
                     updateIdentityDisplay();
@@ -1377,48 +1514,176 @@ function getDetailRanks(event) {
                 return (min * 60000) + (sec * 1000) + (cs * 10);
             }
 
-            // --- Auth & Password ---
-            const ADMIN_PASSWORD = 'alp';
-            function openPasswordModal(callback) {
-                if (state.isAdminAuthenticated) { callback(); return; }
+            // --- v3.1.0 Auth & 3-Tier Role Permissions ---
+            const AUTH_SESSION_KEY = 'alp_auth_role_v310';
+            const ROLE_PASSWORDS = {
+                'alpwr': 'timer',      // 計時員
+                'alpre': 'recorder',   // 紀錄組
+                'alpadmin': 'admin'    // 管理員
+            };
+            const ROLE_META = {
+                guest:    { name: '未登入（僅檢視）', btnText: '未登入 (點擊登入)', icon: '🔒', badgeClass: 'role-badge-guest' },
+                timer:    { name: '計時員模式',     btnText: '計時員模式 ▾',     icon: '⏱️', badgeClass: 'role-badge-timer' },
+                recorder: { name: '紀錄組模式',     btnText: '紀錄組模式 ▾',     icon: '📝', badgeClass: 'role-badge-recorder' },
+                admin:    { name: '管理員模式',     btnText: '管理員模式 ▾',     icon: '👑', badgeClass: 'role-badge-admin' }
+            };
+
+            function isRole(...roles) { return roles.includes(state.authRole); }
+            function isAdmin() { return state.authRole === 'admin'; }
+            function canOperateStopwatch() { return isRole('timer', 'admin'); }
+            function canEditTime() { return isRole('timer', 'admin'); }
+            function canCheckin() { return isRole('timer', 'admin'); }
+            function canJudgePlayers() { return isRole('recorder', 'admin'); }
+
+            function updateRoleUI() {
+                const role = ROLE_META[state.authRole] ? state.authRole : 'guest';
+                const meta = ROLE_META[role];
+                state.isAdminAuthenticated = (role === 'admin');
+
+                if (roleStatusBtn) {
+                    roleStatusBtn.classList.remove('role-badge-guest', 'role-badge-timer', 'role-badge-recorder', 'role-badge-admin');
+                    roleStatusBtn.classList.add(meta.badgeClass);
+                }
+                if (roleStatusIcon) roleStatusIcon.textContent = meta.icon;
+                if (roleStatusText) roleStatusText.textContent = meta.btnText;
+
+                // 擇優按鈕：紀錄組、管理員可見
+                const btnQualify = document.getElementById('btn-qualification');
+                const divQualify = document.getElementById('qualify-divider');
+                if (btnQualify) btnQualify.classList.toggle('hidden', !canJudgePlayers());
+                if (divQualify) divQualify.classList.toggle('hidden', !canJudgePlayers());
+
+                // 顯示名次 +/- 與 新增項目：僅管理員可見
+                if (btnRankMinus) btnRankMinus.classList.toggle('hidden', !isAdmin());
+                if (btnRankPlus) btnRankPlus.classList.toggle('hidden', !isAdmin());
+                if (btnOpenModal) btnOpenModal.classList.toggle('hidden', !isAdmin());
+
+                // 若切換為不可操作碼表的身份（未登入 / 紀錄組），自動收合碼表並解除託管
+                if (!canOperateStopwatch()) {
+                    if (state.stopwatch.isHosting) {
+                        state.stopwatch.isHosting = false;
+                        localStorage.setItem('sw_is_hosting', 'false');
+                        updateHostingStatusToFirebase(false);
+                    }
+                    if (state.stopwatch.isExpanded) {
+                        state.stopwatch.isExpanded = false;
+                        swPanel.classList.add('minimized');
+                        swToggleBtn.classList.remove('active');
+                        swToggleBtn.innerHTML = '⏱️';
+                        swSettingsMenu.classList.add('hidden');
+                        const miniDash = document.getElementById('sw-mini-dashboard');
+                        if (miniDash) miniDash.classList.add('hidden');
+                    }
+                }
+
+                updateHostMonitorVisibility();
+                updateStopwatchUIState();
+                if (state.lastSnapshotsSnap) renderCloudSnapshots(state.lastSnapshotsSnap);
+                renderTable();
+                updateAllCompleteBanner();
+            }
+
+            function applyAuthRole(newRole, options = {}) {
+                const validRole = ROLE_META[newRole] ? newRole : 'guest';
+                state.authRole = validRole;
+                state.isAdminAuthenticated = (validRole === 'admin');
+                try {
+                    if (validRole === 'guest') sessionStorage.removeItem(AUTH_SESSION_KEY);
+                    else sessionStorage.setItem(AUTH_SESSION_KEY, validRole);
+                } catch (e) {}
+                updateRoleUI();
+                if (!options.silent) {
+                    if (validRole === 'guest') showToast('🔒 已登出權限（目前為僅檢視模式）', 'success');
+                    else showToast(`${ROLE_META[validRole].icon} 已登入：${ROLE_META[validRole].name}`, 'success');
+                }
+            }
+
+            function initAuthSession() {
+                try {
+                    const savedRole = sessionStorage.getItem(AUTH_SESSION_KEY);
+                    if (savedRole && ROLE_META[savedRole] && savedRole !== 'guest') {
+                        applyAuthRole(savedRole, { silent: true });
+                        return;
+                    }
+                } catch (e) {}
+                applyAuthRole('guest', { silent: true });
+            }
+
+            function requireRole(allowedRoles, callback, reasonText = '') {
+                if (allowedRoles && allowedRoles.includes(state.authRole)) {
+                    if (callback) callback();
+                    return;
+                }
+                openPasswordModal(callback, allowedRoles, reasonText);
+            }
+
+            function openPasswordModal(callback = null, allowedRoles = ['admin'], reasonText = '') {
+                if (allowedRoles && allowedRoles.includes(state.authRole)) {
+                    if (callback) callback();
+                    return;
+                }
                 state.passwordCallback = callback;
+                state.requiredRoles = allowedRoles;
+
+                const curMeta = ROLE_META[state.authRole] || ROLE_META.guest;
+                if (passwordModalTitle) {
+                    passwordModalTitle.textContent = allowedRoles ? '🔒 需要操作權限' : '🔑 權限登入 / 切換身份';
+                }
+                if (passwordCurrentRoleInfo) {
+                    passwordCurrentRoleInfo.textContent = `目前狀態：${curMeta.icon} ${curMeta.name}`;
+                }
+                if (passwordRequiredHint) {
+                    if (reasonText) {
+                        passwordRequiredHint.textContent = `💡 ${reasonText}`;
+                        passwordRequiredHint.classList.remove('hidden');
+                    } else if (allowedRoles && allowedRoles.length > 0) {
+                        const roleNames = allowedRoles.map(r => ROLE_META[r] ? ROLE_META[r].name.replace('模式', '') : r).join(' 或 ');
+                        passwordRequiredHint.textContent = `💡 此操作需要「${roleNames}」權限`;
+                        passwordRequiredHint.classList.remove('hidden');
+                    } else {
+                        passwordRequiredHint.textContent = '';
+                        passwordRequiredHint.classList.add('hidden');
+                    }
+                }
+                if (btnLogoutRole) {
+                    btnLogoutRole.classList.toggle('hidden', state.authRole === 'guest');
+                }
+
                 passwordInput.value = '';
+                passwordError.textContent = '密碼錯誤';
                 passwordError.classList.add('hidden');
                 passwordModal.classList.remove('hidden');
                 passwordModal.classList.add('visible');
-                passwordInput.focus();
+                setTimeout(() => passwordInput.focus(), 50);
             }
             function closePasswordModal() {
                 passwordModal.classList.remove('visible');
                 passwordModal.classList.add('hidden');
                 state.passwordCallback = null;
+                state.requiredRoles = null;
             }
             function handlePasswordSubmit(e) {
                 e.preventDefault();
-               if (passwordInput.value === ADMIN_PASSWORD) {
-                    state.isAdminAuthenticated = true;
-                    adminModeBadge.classList.remove('hidden');
-                    
-                    // v2.8.2: 管理員模式強制開啟託管功能
-                    state.stopwatch.settings.hostingMode = true;
-                    toggleHostingMode.checked = true;
-                    showToast('📡 已強制開啟託管功能');
-
-                    if (state.passwordCallback) state.passwordCallback();
-                    closePasswordModal();
-                    renderTable(); // Re-render to show OK buttons
-					// v2.7.0 顯示擇優按鈕
-                    document.getElementById('btn-qualification').classList.remove('hidden');
-                    document.getElementById('qualify-divider').classList.remove('hidden');
-                    // v2.8.0 顯示託管人數與更新按鈕
-                    document.getElementById('sw-host-count-display').classList.remove('hidden');
-                    updateStopwatchUIState();
-                    
-                    showToast('🔒 已進入管理者模式', 'success');
-                } else {
+                const val = passwordInput.value.trim();
+                const matchedRole = ROLE_PASSWORDS[val];
+                if (!matchedRole) {
+                    passwordError.textContent = '密碼錯誤，請重新確認';
                     passwordError.classList.remove('hidden');
                     passwordInput.select();
+                    return;
                 }
+                if (state.requiredRoles && !state.requiredRoles.includes(matchedRole)) {
+                    const needed = state.requiredRoles.map(r => ROLE_META[r] ? ROLE_META[r].name.replace('模式', '') : r).join(' 或 ');
+                    const entered = ROLE_META[matchedRole].name.replace('模式', '');
+                    passwordError.textContent = `權限不足：您輸入的是「${entered}」密碼，此功能需「${needed}」權限`;
+                    passwordError.classList.remove('hidden');
+                    passwordInput.select();
+                    return;
+                }
+                const cb = state.passwordCallback;
+                closePasswordModal();
+                applyAuthRole(matchedRole);
+                if (cb) cb();
             }
 
             // --- Confirm Modal ---
@@ -1529,10 +1794,12 @@ function getDetailRanks(event) {
   if (newTop + widgetRect.height > windowHeight) newTop = windowHeight - widgetRect.height;
 
   // v3.0.4：換算成 right / bottom 錨定，讓面板永遠「由下往上長」，控制按鈕位置固定不跑掉
+  const bottomOffset = Math.max(8, windowHeight - (newTop + widgetRect.height));
   stopwatchWidget.style.left = 'auto';
   stopwatchWidget.style.top = 'auto';
-  stopwatchWidget.style.right = `${windowWidth - (newLeft + widgetRect.width)}px`;
-  stopwatchWidget.style.bottom = `${windowHeight - (newTop + widgetRect.height)}px`;
+  stopwatchWidget.style.right = `${Math.max(8, windowWidth - (newLeft + widgetRect.width))}px`;
+  stopwatchWidget.style.bottom = `${bottomOffset}px`;
+  stopwatchWidget.style.setProperty('--sw-bottom-offset', `${bottomOffset}px`);
 }
 
             function dragEnd() {
@@ -1584,7 +1851,7 @@ function getDetailRanks(event) {
                 updateStopwatchUIState();
             }
 
-           // ===== v3.0.2 放大啟動鈕：狀態同步（設定關閉時隱藏，不影響原本按鈕）=====
+           // ===== v3.0.2 / v3.1.0 放大啟動鈕：狀態同步（鳴槍手改由設定控制）=====
 function syncBigStartButton() {
  const btn = document.getElementById('sw-btn-big-start');
  const split = document.getElementById('sw-big-split');
@@ -1602,7 +1869,7 @@ function syncBigStartButton() {
   action = 'pause'; html = '⏸️ 暫停'; title = '暫停'; cls = 'sw-big-pause';
  } else if (sw.elapsedTime === 0 && sw.isHosting) {
   action = 'host-cancel'; html = '❌ 取消託管'; title = '取消託管'; cls = 'sw-big-cancel';
- } else if (sw.elapsedTime === 0 && state.isAdminAuthenticated) {
+ } else if (sw.elapsedTime === 0 && sw.settings && sw.settings.starterMode) {
   html = '🔫 啟動全員碼表'; title = '啟動全員碼表'; cls = 'sw-big-admin';
  } else if (sw.elapsedTime > 0) {
   html = '▶️ 繼續'; title = '繼續';
@@ -1614,18 +1881,26 @@ function syncBigStartButton() {
  btn.classList.add(cls);
  if (action === 'host-cancel') btn.classList.add('sw-hosting-pulse');
 }
-// ===== end v3.0.2 helpers =====
+// ===== end v3.0.2 / v3.1.0 helpers =====
 function updateStopwatchUIState() {
-                // v3.0.3：連續計時模式徽章（待機與計時中皆顯示）
+                // v3.0.3：連續計時模式徽章 & v3.1.0：鳴槍手模式徽章
                 const modeBadge = document.getElementById('sw-mode-badge');
                 if (modeBadge) modeBadge.classList.toggle('hidden', !state.stopwatch.isContinuous);
+                const starterBadge = document.getElementById('sw-starter-badge');
+                if (starterBadge) starterBadge.classList.toggle('hidden', !(state.stopwatch.settings && state.stopwatch.settings.starterMode));
+
+                if (!swBtnStart || !swBtnPause || !swBtnLap || !swBtnStop || !swBtnHost || !swBtnReset) {
+                    syncBigStartButton();
+                    return;
+                }
 
                 // 1. 初始化：全部隱藏
                 const buttons = [swBtnStart, swBtnPause, swBtnLap, swBtnStop, swBtnHost];
                 buttons.forEach(btn => btn.classList.add('hidden'));
                 
-                // 重置託管按鈕樣式
+                // 重置託管按鈕與開始按鈕特殊樣式
                 swBtnHost.classList.remove('sw-hosting-pulse', 'bg-purple-600');
+                swBtnStart.classList.remove('bg-red-600', 'hover:bg-red-700', 'border-2', 'border-yellow-300');
                 
                 // 重置 Reset 按鈕
                 swBtnReset.disabled = false;
@@ -1651,20 +1926,17 @@ function updateStopwatchUIState() {
                     swLapsList.classList.toggle('hidden', !state.stopwatch.isContinuous);
 
                     if (state.stopwatch.elapsedTime === 0) {
-                        // === A. 歸零狀態 (這是唯一可以託管的時候) ===
+                        // === A. 歸零狀態 (這是唯一可以託管或鳴槍的時候) ===
                         
                        if (state.stopwatch.isHosting) {
-                            // [情境 1] 託管中：顯示閃爍的取消按鈕，隱藏開始按鈕
+                            // [情境 1] 託管中：顯示閃爍的取消按鈕，隱藏開始/鳴槍按鈕（託管後不可鳴槍）
                             swBtnHost.classList.remove('hidden', 'sw-btn-host');
                             swBtnHost.classList.add('sw-hosting-pulse', 'bg-purple-600');
                             swBtnHost.innerHTML = '❌';
                             swBtnHost.title = "取消託管";
-                            // 這裡不顯示 swBtnStart
                         } else {
                             // [情境 2] 正常待命
-                            
-                            // v2.9.6 修正：確保重新整理後，若設定開啟，按鈕會出現
-                            if (state.stopwatch.settings.hostingMode) {
+                            if (state.stopwatch.settings && state.stopwatch.settings.hostingMode) {
                                 swBtnHost.classList.remove('hidden', 'sw-hosting-pulse', 'bg-purple-600');
                                 swBtnHost.classList.add('sw-btn-host');
                             } else {
@@ -1675,13 +1947,12 @@ function updateStopwatchUIState() {
                             swBtnHost.title = "碼表託管";
                             
                             swBtnStart.classList.remove('hidden');
-                            // 管理員發令槍樣式
-                            if (state.isAdminAuthenticated) {
+                            // v3.1.0：鳴槍手樣式改由設定內「鳴槍手」開關決定，無須管理員權限
+                            if (state.stopwatch.settings && state.stopwatch.settings.starterMode) {
                                 swBtnStart.classList.add('bg-red-600', 'hover:bg-red-700', 'border-2', 'border-yellow-300');
                                 swBtnStart.innerHTML = '🔫';
                                 swBtnStart.title = "啟動全員碼表";
                             } else {
-                                swBtnStart.classList.remove('bg-red-600', 'hover:bg-red-700', 'border-2', 'border-yellow-300');
                                 swBtnStart.innerHTML = '▶️';
                                 swBtnStart.title = "開始";
                             }
@@ -1714,6 +1985,7 @@ function updateStopwatchUIState() {
 }
 
             function pauseStopwatch() {
+  if (!canOperateStopwatch()) return;
   if (state.stopwatch.isRunning) {
     triggerStopwatchFeedback();
     state.stopwatch.isRunning = false;
@@ -1726,6 +1998,7 @@ function updateStopwatchUIState() {
 }
 
             function recordLap() {
+                if (!canOperateStopwatch()) return;
                 if (state.stopwatch.isRunning) {
                     triggerStopwatchFeedback();
                     const currentTotal = getCurrentTime();
@@ -1735,6 +2008,7 @@ function updateStopwatchUIState() {
             }
 
             function stopStopwatch() {
+  if (!canOperateStopwatch()) return;
   if (state.stopwatch.isRunning) {
     triggerStopwatchFeedback();
     state.stopwatch.isRunning = false;
@@ -1747,17 +2021,20 @@ function updateStopwatchUIState() {
 }
 
             function resetStopwatch(force = false) {
+                if (!force && !canOperateStopwatch()) {
+                    requireRole(['timer', 'admin'], () => resetStopwatch(false), '操作碼表需要「計時員」或「管理員」權限');
+                    return;
+                }
                const doReset = () => {
                     if (state.stopwatch.isRunning) {
                         cancelAnimationFrame(state.stopwatch.intervalId);
                         state.stopwatch.isRunning = false;
                     }
-                    // v2.8.0: 重置時如果正在託管，自動取消
-                    if (state.stopwatch.isHosting) toggleHosting();
-
                     state.stopwatch.elapsedTime = 0;
                     state.stopwatch.startTime = 0;
                     state.stopwatch.laps = [];
+                    // v2.8.0: 重置時如果正在託管，自動取消
+                    if (state.stopwatch.isHosting) toggleHosting();
                     updateStopwatchDisplay();
                     renderLaps();
                     updateStopwatchUIState();
@@ -1770,13 +2047,37 @@ function updateStopwatchUIState() {
                 }
             }
 
-           function toggleStopwatchPanel() {
+            function ensureStopwatchFitsViewport() {
+                if (!stopwatchWidget || !state.stopwatch.isExpanded) return;
+                requestAnimationFrame(() => {
+                    const rect = stopwatchWidget.getBoundingClientRect();
+                    if (rect.top < 10) {
+                        const currentBottom = parseFloat(stopwatchWidget.style.bottom) || 20;
+                        const shiftDown = Math.ceil(10 - rect.top);
+                        const nextBottom = Math.max(8, currentBottom - shiftDown);
+                        stopwatchWidget.style.bottom = `${nextBottom}px`;
+                        stopwatchWidget.style.setProperty('--sw-bottom-offset', `${nextBottom}px`);
+                    }
+                });
+            }
+
+            function toggleStopwatchPanel() {
+                if (!canOperateStopwatch()) {
+                    requireRole(['timer', 'admin'], () => {
+                        if (!state.stopwatch.isExpanded) toggleStopwatchPanel();
+                    }, '操作碼表需要「計時員」或「管理員」權限（未登入者僅供檢視賽程）');
+                    return;
+                }
                 state.stopwatch.isExpanded = !state.stopwatch.isExpanded;
                 if (state.stopwatch.isExpanded) {
                     // === 展開狀態 ===
+                    syncSettingsCheckboxes();
+                    updateHostMonitorVisibility();
+                    updateStopwatchUIState();
                     swPanel.classList.remove('minimized');
                     swToggleBtn.classList.add('active');
                     swToggleBtn.innerHTML = '✖';
+                    ensureStopwatchFitsViewport();
                 } else {
                     // === 縮小/隱藏狀態 ===
                     swPanel.classList.add('minimized');
@@ -1796,11 +2097,16 @@ function updateStopwatchUIState() {
                         stopwatchWidget.style.left = '';
                         stopwatchWidget.style.bottom = '20px';
                         stopwatchWidget.style.right = '20px';
+                        stopwatchWidget.style.setProperty('--sw-bottom-offset', '20px');
                     }, 300); // 等待縮小動畫完成後再重置，視覺較平滑
                 }
             }
-// v2.9.0 重寫：託管狀態切換
+// v2.9.0 / v3.1.0 重寫：託管狀態切換
             function toggleHosting() {
+                if (!canOperateStopwatch()) {
+                    requireRole(['timer', 'admin'], toggleHosting, '操作碼表託管需要「計時員」或「管理員」權限');
+                    return;
+                }
                 if (state.stopwatch.isRunning || state.stopwatch.elapsedTime > 0) { 
                     showToast('請先歸零碼表', 'error'); 
                     return; 
@@ -1816,7 +2122,7 @@ function updateStopwatchUIState() {
 
                 if (isNowHosting) {
                     const roleText = state.identity.role ? state.identity.role : "未簽到裁判";
-                    showToast(`📡 已連線：${roleText} (等待發令)`); // Point 5: 手機回饋
+                    showToast(`📡 已連線：${roleText} (等待發令)`);
                 } else {
                     showToast('已取消託管');
                 }
@@ -1846,28 +2152,42 @@ function updateStopwatchUIState() {
                 }
             }
             
-            // v2.9.0 自動重連邏輯 (在 DOMContentLoaded 後段呼叫)
+            // v2.9.0 / v3.1.0 自動重連邏輯 (僅在具備碼表操作權限時自動重連託管)
             function autoReconnectHosting() {
+                if (!canOperateStopwatch()) {
+                    // 未登入或紀錄組不自動掛上託管
+                    state.stopwatch.isHosting = false;
+                    updateStopwatchUIState();
+                    return;
+                }
                 if (localStorage.getItem('sw_is_hosting') === 'true') {
                     // 恢復 UI 狀態
                     state.stopwatch.isHosting = true;
-                    // 強制設定為託管模式
+                    // 強制設定為託管模式並同步儲存
                     state.stopwatch.settings.hostingMode = true;
-                    document.getElementById('toggle-hosting-mode').checked = true;
-                    
+                    syncSettingsCheckboxes();
+                    updateHostMonitorVisibility();
                     updateStopwatchUIState();
                     updateHostingStatusToFirebase(true); // 重新寫入 Firebase
                     console.log("已自動恢復託管連線");
+                } else {
+                    updateStopwatchUIState();
                 }
             }
 
             function handleStartCommand() {
-                // 如果是管理員，且碼表歸零，則觸發廣播啟動
-                if (state.isAdminAuthenticated) {
-                    if (state.stopwatch.isRunning || state.stopwatch.elapsedTime > 0) {
-                        showToast('管理員請先歸零碼表才能發令', 'error');
-                        return;
-                    }
+                if (!canOperateStopwatch()) {
+                    requireRole(['timer', 'admin'], handleStartCommand, '操作碼表需要「計時員」或「管理員」權限');
+                    return;
+                }
+                if (state.stopwatch.isHosting) {
+                    showToast('託管等待發令中，無法鳴槍或手動啟動', 'error');
+                    return;
+                }
+
+                // v3.1.0：只要開啟「鳴槍手」設定，且碼表在歸零狀態且未託管，即可統一廣播發令
+                if (state.stopwatch.settings && state.stopwatch.settings.starterMode && state.stopwatch.elapsedTime === 0) {
+                    if (state.stopwatch.isRunning) return;
                     
                     // 1. 廣播啟動訊號
                     if (isFirebaseEnabled) {
@@ -1880,13 +2200,30 @@ function updateStopwatchUIState() {
                         db.ref(HOST_COUNT_PATH).set(0);
                     }
                     
-                    // 3. 啟動自己的碼表 (透過監聽訊號啟動，或直接啟動)
-                    // 這裡為了視覺零延遲，管理員直接啟動，但也監聽訊號修正時間
+                    // 3. 啟動自己的碼表
                     startStopwatch(); 
                     showToast('🔫 砰！已啟動所有託管碼表');
                 } else {
-                    // 一般使用者：按下開始就是開始自己
+                    // 一般開始或暫停後繼續：僅啟動自己的碼表
                     startStopwatch();
+                }
+            }
+
+            function updateHostMonitorVisibility() {
+                const countEl = document.getElementById('sw-host-count-display');
+                const miniDash = document.getElementById('sw-mini-dashboard');
+                if (!countEl) return;
+                const canSeeMonitor = canOperateStopwatch() && (
+                    isAdmin() ||
+                    (state.stopwatch.settings && state.stopwatch.settings.starterMode) ||
+                    (state.stopwatch.settings && state.stopwatch.settings.hostingMode)
+                );
+                if (canSeeMonitor) {
+                    countEl.classList.remove('hidden');
+                    renderMiniDashboard(state.hostingClients || {});
+                } else {
+                    countEl.classList.add('hidden');
+                    if (miniDash) miniDash.classList.add('hidden');
                 }
             }
 
@@ -1902,8 +2239,7 @@ function updateStopwatchUIState() {
                     const delay = now - signal.timestamp; 
 
                     // 託管中且訊號新鮮 -> 啟動
-                    // v2.9.3 修正：收到訊號後，除了本地開始，必須同步告訴資料庫「解除託管」
-                    if (state.stopwatch.isHosting && Math.abs(delay) < 5000) {
+                    if (state.stopwatch.isHosting && canOperateStopwatch() && Math.abs(delay) < 5000) {
                         state.stopwatch.isHosting = false; 
                         localStorage.setItem('sw_is_hosting', 'false'); // 更新記憶狀態
                         
@@ -1917,86 +2253,88 @@ function updateStopwatchUIState() {
                 });
 
                 
-                // v2.9.3 修正：監聽 Clients 僅更新數字與渲染內容，不自動彈出面板
+                // v2.9.3 / v3.1.0：監聽 Clients 更新人數與背景清單，支援鳴槍手與託管人員隨時檢視
                 db.ref(HOST_CLIENTS_PATH).on('value', (snapshot) => {
                     const clients = snapshot.val() || {};
+                    state.hostingClients = clients;
                     const count = Object.keys(clients).length;
                     
-                    // 1. 更新人數顯示 (v2.9.3 補回)
                     const numDisplay = document.getElementById('sw-host-num');
-                    if(numDisplay) numDisplay.textContent = count;
+                    if (numDisplay) numDisplay.textContent = count;
                     
-                    // 2. 只有管理員模式才處理 UI
-                    if (state.isAdminAuthenticated) {
-                         // 顯示人數按鈕 (讓您可以看到有幾人)
-                         document.getElementById('sw-host-count-display').classList.remove('hidden');
-                         
-                         // 渲染列表內容 (但在背景執行，不強制移除 hidden)
-                         renderMiniDashboard(clients);
-                    } else {
-                         document.getElementById('sw-host-count-display').classList.add('hidden');
-                         document.getElementById('sw-mini-dashboard').classList.add('hidden');
-                    }
+                    updateHostMonitorVisibility();
                 });
             }
-// v2.9.3 新增：切換迷你面板顯示狀態
+// v2.9.3 / v3.1.0：切換迷你面板顯示狀態（開啟時校正視窗高度並捲回頂端第1名）
             window.toggleMiniDashboard = function() {
                 const dashboard = document.getElementById('sw-mini-dashboard');
-                if (dashboard) {
-                    dashboard.classList.toggle('hidden');
+                if (!dashboard) return;
+                const willOpen = dashboard.classList.contains('hidden');
+                if (willOpen) {
+                    renderMiniDashboard(state.hostingClients || {});
+                    dashboard.classList.remove('hidden');
+                    const scrollEl = dashboard.querySelector('.mini-dash-scroll');
+                    if (scrollEl) scrollEl.scrollTop = 0;
+                    ensureStopwatchFitsViewport();
+                } else {
+                    dashboard.classList.add('hidden');
                 }
             };
 
            
-            // v2.9.2 新增：渲染迷你儀表板 (條列式)
+            // v2.9.2 / v3.1.0：渲染迷你儀表板（獨立捲動區，保留捲動位置，確保第1、2名完整可見）
             function renderMiniDashboard(clients) {
                 const container = document.getElementById('sw-mini-dashboard');
-                if(!container) return;
+                if (!container) return;
 
-                let html = '';
-                const activeClientIds = Object.keys(clients);
+                const prevScrollEl = container.querySelector('.mini-dash-scroll');
+                const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+
+                let rowsHtml = '';
+                const clientList = Object.values(clients || {});
+                const hostCount = clientList.length;
 
                 // 1. 顯示名次裁判 (1 ~ RankCount)
-                for(let i=1; i<=state.rankCount; i++) {
+                for (let i = 1; i <= state.rankCount; i++) {
                     const assignedName = (state.refereeConfig.assignments && state.refereeConfig.assignments[i]) ? state.refereeConfig.assignments[i] : null;
-                    if(!assignedName) continue; // 沒分配人就不顯示
+                    if (!assignedName) continue; // 沒分配人就不顯示
 
-                    // 檢查是否在 clients 中 (利用 rank 判斷)
-                    const onlineClient = Object.values(clients).find(c => c.rank == i);
+                    const onlineClient = clientList.find(c => c.rank == i);
                     
                     if (onlineClient) {
-                         // 🟩 已託管
-                         html += `<div class="mini-status-row"><div class="flex items-center"><span class="mini-icon">🟩</span><span class="mini-role">第${i}名</span><span class="mini-name">${onlineClient.name}</span></div><span class="mini-state state-ready">已託管</span></div>`;
+                         rowsHtml += `<div class="mini-status-row"><div class="flex items-center min-w-0"><span class="mini-icon">🟩</span><span class="mini-role">第${i}名</span><span class="mini-name truncate">${escapeBatchHtml(onlineClient.name)}</span></div><span class="mini-state state-ready">已託管</span></div>`;
                     } else {
-                         // ⬜ 未上線
-                         html += `<div class="mini-status-row"><div class="flex items-center"><span class="mini-icon opacity-50">⬜</span><span class="mini-role">第${i}名</span><span class="mini-name text-gray-400">${assignedName}</span></div><span class="mini-state state-offline">未上線</span></div>`;
+                         rowsHtml += `<div class="mini-status-row"><div class="flex items-center min-w-0"><span class="mini-icon opacity-50">⬜</span><span class="mini-role">第${i}名</span><span class="mini-name text-gray-400 truncate">${escapeBatchHtml(assignedName)}</span></div><span class="mini-state state-offline">未託管</span></div>`;
                     }
                 }
 
                 // 2. 顯示自訂人員 (總表等)
                 if (state.refereeConfig && state.refereeConfig.customRoles) {
                     state.refereeConfig.customRoles.forEach(role => {
-                         const onlineClient = Object.values(clients).find(c => c.role === role.role && c.name === role.name);
+                         if (!role || !role.name) return;
+                         const onlineClient = clientList.find(c => c.role === role.role && c.name === role.name);
                          if (onlineClient) {
-                            html += `<div class="mini-status-row"><div class="flex items-center"><span class="mini-icon">🟩</span><span class="mini-role">${role.role}</span><span class="mini-name">${role.name}</span></div><span class="mini-state state-ready">已託管</span></div>`;
+                            rowsHtml += `<div class="mini-status-row"><div class="flex items-center min-w-0"><span class="mini-icon">🟩</span><span class="mini-role">${escapeBatchHtml(role.role)}</span><span class="mini-name truncate">${escapeBatchHtml(role.name)}</span></div><span class="mini-state state-ready">已託管</span></div>`;
                          } else {
-                            html += `<div class="mini-status-row"><div class="flex items-center"><span class="mini-icon opacity-50">⬜</span><span class="mini-role">${role.role}</span><span class="mini-name text-gray-400">${role.name}</span></div><span class="mini-state state-offline">未上線</span></div>`;
+                            rowsHtml += `<div class="mini-status-row"><div class="flex items-center min-w-0"><span class="mini-icon opacity-50">⬜</span><span class="mini-role">${escapeBatchHtml(role.role)}</span><span class="mini-name text-gray-400 truncate">${escapeBatchHtml(role.name)}</span></div><span class="mini-state state-offline">未託管</span></div>`;
                          }
                     });
                 }
                 
                 // 3. 顯示未知人員 (非名單內但已託管)
-                Object.values(clients).forEach(c => {
-                    const isRank = c.rank <= state.rankCount;
+                clientList.forEach(c => {
+                    const isRank = c.rank <= state.rankCount && state.refereeConfig.assignments && state.refereeConfig.assignments[c.rank];
                     const isCustom = state.refereeConfig.customRoles && state.refereeConfig.customRoles.some(r => r.role === c.role && r.name === c.name);
                     
-                    if(!isRank && !isCustom) {
-                         html += `<div class="mini-status-row"><div class="flex items-center"><span class="mini-icon">🟩</span><span class="mini-role">未知</span><span class="mini-name">${c.name}</span></div><span class="mini-state state-ready">已託管</span></div>`;
+                    if (!isRank && !isCustom) {
+                         rowsHtml += `<div class="mini-status-row"><div class="flex items-center min-w-0"><span class="mini-icon">🟩</span><span class="mini-role">${escapeBatchHtml(c.role || '未簽到')}</span><span class="mini-name truncate">${escapeBatchHtml(c.name || '未知')}</span></div><span class="mini-state state-ready">已託管</span></div>`;
                     }
                 });
 
-                if(html === '') html = '<div class="text-center text-gray-500 py-2">尚無裁判分配資料</div>';
-                container.innerHTML = html;
+                if (rowsHtml === '') rowsHtml = '<div class="text-center text-gray-400 py-3 text-xs">尚無裁判分配或託管資料</div>';
+                container.innerHTML = `<div class="mini-dash-header"><span>📡 託管人員狀態 (${hostCount}人已託管)</span><button type="button" class="mini-dash-close" onclick="toggleMiniDashboard()" title="收合清單">收合 ✖</button></div><div class="mini-dash-scroll">${rowsHtml}</div>`;
+                const nextScrollEl = container.querySelector('.mini-dash-scroll');
+                if (nextScrollEl) nextScrollEl.scrollTop = prevScrollTop;
             }
 			// v2.9.0 儀表板渲染邏輯
             function renderHostDashboard(clients) {
@@ -2144,6 +2482,7 @@ function updateStopwatchUIState() {
 }
 
             function importSplitTimes() {
+                if (!canEditTime()) { showToast('無修改時間權限', 'error'); return; }
                 if (!state.stopwatch.isContinuous) return;
                 if (state.stopwatch.laps.length === 0) {
                     showToast('⚠️ 無分段紀錄', 'error');
@@ -2151,7 +2490,7 @@ function updateStopwatchUIState() {
                 }
                 
                 showCustomConfirm('帶入分段計時', `將依序帶入 ${state.stopwatch.laps.length} 筆成績至目前名次，確定？`, () => {
-                    if (!isFirebaseEnabled) return;
+                    if (!isFirebaseEnabled || !canEditTime()) return;
                     const eventIndex = state.editingTime.eventIndex;
                     const updates = {};
                     
@@ -2193,13 +2532,13 @@ function updateStopwatchUIState() {
                         // 檢查是否是自己
                         const isSelf = (state.identity.id === roleId);
                         const bgClass = isSelf ? 'bg-blue-600 text-white border-blue-500' : 'bg-yellow-100 text-yellow-800 border-yellow-200';
-                        const titleText = isSelf ? '點擊可登出' : '點擊簽到';
+                        const titleText = isSelf ? '點擊可登出' : '點擊簽到 (需計時員/管理員權限)';
                         
                         return `<span class="inline-flex items-center gap-1 ${bgClass} text-xs px-2 py-0.5 rounded border ml-2 whitespace-nowrap cursor-pointer transition hover:scale-105 select-none" title="${titleText}" onclick="handleIdentityCheckin('${roleId}', '${role.name}', '${role.role}')"><span class="font-bold">${role.role}:</span><span>${role.name}</span>${isSelf?'✔':''}</span>`;
                     }).join('');
                 }
 
-                thName.innerHTML = `<div class="flex justify-between items-center gap-2"><div class="flex-grow flex flex-wrap items-center"><span class="text-base">項目</span>${customRolesHtml}</div><button id="btn-open-actions-modal" class="header-action-btn no-print" title="操作選單">⚙️</button></div>`;
+                thName.innerHTML = `<div class="flex justify-between items-center gap-2"><div class="flex-grow flex flex-wrap items-center"><span class="text-base">項目</span>${customRolesHtml}</div><button id="btn-open-actions-modal" class="header-action-btn no-print" title="管理員專用操作選單">⚙️</button></div>`;
                 tr.appendChild(thName);
 
                 // 名次 + 裁判人員 (v2.9.2 修改：onclick 參數傳入 rank 作為 id)
@@ -2214,7 +2553,7 @@ function updateStopwatchUIState() {
                         // 檢查是否是自己 (比對 id)
                         const isSelf = (state.identity.id == i);
                         const signedInClass = isSelf ? 'signed-in' : '';
-                        const titleText = isSelf ? '點擊可登出' : '點擊此處簽到 (綁定此裝置)';
+                        const titleText = isSelf ? '點擊可登出' : '點擊此處簽到 (需計時員/管理員權限)';
                         
                         refereeHtml = `<div class="referee-badge ${signedInClass} text-xs text-blue-100 font-normal mt-1 bg-blue-700 bg-opacity-50 rounded px-1 py-0.5 truncate border border-blue-500 border-opacity-30 select-none" 
                             title="${titleText}"
@@ -2235,12 +2574,18 @@ function updateStopwatchUIState() {
                     const tr = document.createElement('tr');
                     const td = document.createElement('td');
                     td.colSpan = 2 + state.rankCount; 
-                    td.textContent = '尚未新增任何項目，請點擊下方的「新增項目」按鈕。';
+                    td.textContent = isAdmin()
+                        ? '尚未新增任何項目，請點擊下方的「新增項目」按鈕或載入雲端快照。'
+                        : '目前尚無任何賽程項目（請等待管理員建立或載入賽程快照）。';
                     td.className = 'text-center text-gray-500 p-8';
                     tr.appendChild(td);
                     tableBody.appendChild(tr);
+                    updateAllCompleteBanner();
                     return;
                 }
+                const canAssign = canJudgePlayers(); // 紀錄組 或 管理員
+                const timeCellCursorClass = canEditTime() ? '' : (canAssign ? 'cursor-default' : '');
+
                 events.forEach((event, index) => {
                     if (!event) return; 
                     const tr = document.createElement('tr');
@@ -2278,15 +2623,21 @@ function updateStopwatchUIState() {
 
                     const sortBtnContainerId = `sort-btn-container-${index}`;
                     const editIconSVG = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.815 19.874a2.25 2.25 0 01-1.06.58L3 21l.546-2.828a2.25 2.25 0 01.58-1.06L16.862 4.487z" /></svg>`;
+                    let editBtnHtml = '';
+                    if (isAdmin()) {
+                        editBtnHtml = `<button class="cell-action-btn btn-open-edit-modal" title="編輯項目、序號與選手名單">${editIconSVG}</button>`;
+                    } else if (isRole('recorder')) {
+                        editBtnHtml = `<button class="cell-action-btn btn-open-edit-modal" title="編輯此項目選手名單（帶入人員）">${editIconSVG}</button>`;
+                    }
                     
                     let okBtnHtml = '';
-                    if (state.isAdminAuthenticated) {
+                    if (isAdmin()) {
                         const okIconSVG = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
                         const activeClass = event.manualComplete ? 'active' : '';
                         okBtnHtml = `<button class="cell-ok-btn btn-manual-ok ${activeClass}" title="手動標記完成 (強制綠色)" data-event-index="${index}">${okIconSVG}</button>`;
                     }
                     
-                    buttonContainer.innerHTML = `${runnerCountHtml}<span id="${sortBtnContainerId}" class="ml-1"></span><button class="cell-action-btn btn-open-edit-modal" title="編輯項目與序號">${editIconSVG}</button>${okBtnHtml}`;
+                    buttonContainer.innerHTML = `${runnerCountHtml}<span id="${sortBtnContainerId}" class="ml-1"></span>${editBtnHtml}${okBtnHtml}`;
 
                     flexContainer.appendChild(nameContainer);
                     flexContainer.appendChild(buttonContainer);
@@ -2295,58 +2646,59 @@ function updateStopwatchUIState() {
 
                     // Ranks
                     const detailRanks = getDetailRanks(event);
-const hasPlayersList = (event.players && event.players.length > 0);
+                    const hasPlayersList = (event.players && event.players.length > 0);
                     const playerAssignments = event.playerAssignments || {};
 
                     for (let i = 1; i <= state.rankCount; i++) {
                         const tdRank = document.createElement('td');
-                        tdRank.className = 'time-cell';
+                        tdRank.className = `time-cell ${timeCellCursorClass}`.trim();
                         tdRank.dataset.eventIndex = index;
                         tdRank.dataset.rank = i;
                         tdRank.id = `cell-${index}-${i}`;
-                        const timeInMs = (event.ranks && event.ranks[i]) ? event.ranks[i] : null;
+                        const timeInMs = (event.ranks && event.ranks[i] !== undefined) ? event.ranks[i] : null;
+
+                        // 選手標籤與分配按鈕（v3.1.0：紀錄組與管理員即使尚未輸入時間也能先行帶入人員判定名次）
+                        let playerHtml = '';
+                        if (playerAssignments[i]) {
+                            const cursorClass = canAssign ? 'cursor-pointer hover:bg-white hover:text-blue-600' : 'cursor-default';
+                            playerHtml = `<span class="player-tag ${cursorClass}" title="${canAssign ? '點擊修改或清除選手' : '選手姓名'}">${escapeBatchHtml(playerAssignments[i])}</span>`;
+                        }
+                        let btnHtml = '';
+                        if (hasPlayersList && canAssign && !playerAssignments[i]) {
+                            btnHtml = `<button class="btn-assign-player no-print" title="分配選手">＋</button>`;
+                        }
                         
                         let cellContent = '';
                         if (timeInMs === undefined || timeInMs === null) {
-                            cellContent = `<div class="time-cell-placeholder">${i}</div>`;
                             tdRank.classList.add('empty');
-                        } else {
-                            // 1. Player Tag
-                            let playerHtml = '';
-                            if (playerAssignments[i]) {
-                                const cursorClass = state.isAdminAuthenticated ? 'cursor-pointer hover:bg-white hover:text-blue-600' : 'cursor-default';
-                                playerHtml = `<span class="player-tag ${cursorClass}" title="${state.isAdminAuthenticated ? '點擊修改選手' : '選手姓名'}">${playerAssignments[i]}</span>`;
+                            if (playerHtml || btnHtml) {
+                                cellContent = `<div class="time-cell-content">${playerHtml}<div class="time-cell-placeholder">${i}</div>${btnHtml}</div>`;
+                            } else {
+                                cellContent = `<div class="time-cell-placeholder">${i}</div>`;
                             }
-
-                            // v2.7.6 擇優標記 (讀取 qualifyStatus 與 qualifyRank)
+                        } else {
+                            // v2.7.6 / v3.1.0 擇優標記（紀錄組與管理員皆可點擊手動判定）
                             let qualifyMarkHtml = '';
                             let qualifyClass = '';
                             const qStatus = (event.qualifyStatus && event.qualifyStatus[i]) ? event.qualifyStatus[i] : null;
-                            const qRank = (event.qualifyRank && event.qualifyRank[i]) ? event.qualifyRank[i] : null; // v2.7.6 讀取排名
+                            const qRank = (event.qualifyRank && event.qualifyRank[i]) ? event.qualifyRank[i] : null;
                             
-                            const adminClickAttr = state.isAdminAuthenticated ? `onclick="openQualifyEditModal(${index}, ${i}, event)" style="cursor:pointer;"` : '';
+                            const judgeClickAttr = canAssign ? `onclick="openQualifyEditModal(${index}, ${i}, event)" style="cursor:pointer;"` : '';
                             
                             if (qStatus === 'auto' || qStatus === 'time') {
-                                // v2.7.6: 如果有排名數字，顯示數字；否則顯示勾勾
                                 const displayText = qRank ? qRank : '✔';
-                                const displayTitle = qRank ? `總排名: ${qRank} (點擊修改)` : '已入選 (點擊修改)';
-                                qualifyMarkHtml = `<span class="qualify-mark" title="${displayTitle}" ${adminClickAttr}>${displayText}</span>`;
+                                const displayTitle = qRank
+                                    ? (canAssign ? `總排名: ${qRank} (點擊修改)` : `總排名: ${qRank}`)
+                                    : (canAssign ? '已入選 (點擊修改)' : '已入選');
+                                qualifyMarkHtml = `<span class="qualify-mark" title="${displayTitle}" ${judgeClickAttr}>${displayText}</span>`;
                             } else if (qStatus === 'conflict') {
                                 qualifyClass = 'qualify-conflict';
-                                qualifyMarkHtml = `<span class="text-[10px] text-red-600 font-bold ml-1 cursor-pointer" title="同分衝突 (點擊修改)" ${adminClickAttr}>❓</span>`;
-                            } else if (state.isAdminAuthenticated) {
-                                qualifyMarkHtml = `<span class="qualify-mark" style="background-color:transparent; color:transparent; border:1px dashed #ccc; cursor:pointer; opacity:0.3;" title="手動設定" ${adminClickAttr}>+</span>`;
+                                qualifyMarkHtml = `<span class="text-[10px] text-red-600 font-bold ml-1 ${canAssign ? 'cursor-pointer' : ''}" title="同分衝突${canAssign ? ' (點擊修改)' : ''}" ${judgeClickAttr}>❓</span>`;
+                            } else if (canAssign) {
+                                qualifyMarkHtml = `<span class="qualify-mark" style="background-color:transparent; color:transparent; border:1px dashed #ccc; cursor:pointer; opacity:0.3;" title="手動設定晉級狀態" ${judgeClickAttr}>+</span>`;
                             }
 
-                            // 2. Time Display
                             let timeHtml = `<span class="time-text">${formatMillisHtml(timeInMs, detailRanks.has(i))}</span>`;
-
-                            // 3. Assign Button
-                            let btnHtml = '';
-                            if (hasPlayersList && state.isAdminAuthenticated && !playerAssignments[i]) {
-                                btnHtml = `<button class="btn-assign-player no-print" title="分配選手">＋</button>`;
-                            }
-                            
                             cellContent = `<div class="time-cell-content">${playerHtml}${timeHtml}${qualifyMarkHtml}${btnHtml}</div>`;
 
                             if (qualifyClass) tdRank.classList.add(qualifyClass);
@@ -2360,6 +2712,7 @@ const hasPlayersList = (event.players && event.players.length > 0);
                     tableBody.appendChild(tr);
                     validateEventRow(index);
                 });
+                updateAllCompleteBanner();
             }
 
             // ===== v2.10.0 另存新檔 / 覆蓋快照 / 批次建立 輔助函式 =====
@@ -2367,6 +2720,7 @@ function setCurrentSnapshot(key,title) {
  state.currentSnapshotKey = key || null;
  if (title !== undefined) state.lastSnapshotTitle = title || null;
  try { if (key) localStorage.setItem('currentSnapshotKey',key); else localStorage.removeItem('currentSnapshotKey'); } catch(err) {}
+ updateAllCompleteBanner();
 }
 function syncCurrentSnapshot(snapshots) {
  if (!state.snapshotKeyRestored) {
@@ -2434,25 +2788,30 @@ function updateBatchPreview() {
   + parsed.warnings.map(x => `<p class="text-xs text-orange-600 mt-2">⚠️ ${escapeBatchHtml(x)}</p>`).join('');
 }
 // ===== end v2.10.0 helpers =====
-function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?snapshot.val():null);
+function renderCloudSnapshots(snapshot) {
+                state.lastSnapshotsSnap = snapshot;
+                syncCurrentSnapshot(snapshot && snapshot.exists() ? snapshot.val() : null);
                 cloudSnapshotsContainer.innerHTML = '';
-                if (!snapshot.exists()) return;
+                if (!snapshot || !snapshot.exists()) return;
                 const snapshots = snapshot.val();
                 const sortedKeys = Object.keys(snapshots).sort((a, b) => snapshots[b].createdAt - snapshots[a].createdAt);
+                const showAdminControls = isAdmin();
                 sortedKeys.forEach(key => {
                     const record = snapshots[key];
                     const item = document.createElement('div');
                     item.className = 'saved-record-item no-print';
-                    item.innerHTML = `
-                        <button class="saved-record-btn" data-key="${key}" title="載入此快照">☁️ ${record.title}</button>
-                        <button class="delete-record-btn" data-key="${key}" data-title="${record.title}" title="刪除此雲端快照"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
-                    `;
+                    const deleteBtnHtml = showAdminControls
+                        ? `<button class="delete-record-btn" data-key="${key}" data-title="${escapeBatchHtml(record.title)}" title="刪除此雲端快照"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>`
+                        : '';
+                    item.innerHTML = `<button class="saved-record-btn" data-key="${key}" title="${showAdminControls ? '載入此快照' : '載入此快照 (需管理員密碼)'}">☁️ ${escapeBatchHtml(record.title)}</button>${deleteBtnHtml}`;
                     cloudSnapshotsContainer.appendChild(item);
                 });
+                updateAllCompleteBanner();
             }
-// --- v2.5.0 Logic: Player Assignment ---
+// --- v2.5.0 / v3.1.0 Logic: Player Assignment (紀錄組與管理員可用) ---
             
             function openPlayerSelectModal(eventIndex, rank) {
+                if (!canJudgePlayers()) { showToast('無挑選選手權限', 'error'); return; }
                 const event = state.events[eventIndex];
                 if (!event || !event.players || event.players.length === 0) {
                     showToast('此項目尚未建立選手名單', 'error');
@@ -2510,7 +2869,7 @@ function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?
             }
 
             function assignPlayer(name) {
-                if (!isFirebaseEnabled) return;
+                if (!isFirebaseEnabled || !canJudgePlayers()) return;
                 const { eventIndex, rank } = state.assigningPlayer;
                 if (eventIndex === null || rank === null) return;
                 
@@ -2522,7 +2881,7 @@ function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?
             }
 
             function clearAssignedPlayer() {
-                if (!isFirebaseEnabled) return;
+                if (!isFirebaseEnabled || !canJudgePlayers()) return;
                 const { eventIndex, rank } = state.assigningPlayer;
                 if (eventIndex === null || rank === null) return;
 
@@ -2534,6 +2893,7 @@ function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?
             // --- Logic: Event Handling ---
             
             function openEditEventModal(index) {
+                if (!isRole('admin', 'recorder')) { showToast('無編輯權限', 'error'); return; }
                 const event = state.events[index];
                 if (!event) return;
                 state.editingEventIndex = index;
@@ -2548,9 +2908,22 @@ function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?
 
                 editEventIndexInput.value = index + 1;
                 totalEventsCountSpan.textContent = state.events.length;
+
+                // v3.1.0：紀錄組僅開放帶入/編輯選手名單，不開放改名、調序號、複製或刪除項目
+                const adminOnly = isAdmin();
+                const titleEl = document.getElementById('edit-event-modal-title');
+                const idxGroup = document.getElementById('edit-event-index-group');
+                const adminActions = document.getElementById('edit-event-admin-actions');
+                if (titleEl) titleEl.textContent = adminOnly ? '📝 編輯項目' : '🏃 帶入選手名單（紀錄組）';
+                editEventNameInput.disabled = !adminOnly;
+                editEventNameInput.classList.toggle('bg-gray-100', !adminOnly);
+                if (idxGroup) idxGroup.classList.toggle('hidden', !adminOnly);
+                if (adminActions) adminActions.classList.toggle('hidden', !adminOnly);
+
                 editEventModal.classList.remove('hidden');
                 editEventModal.classList.add('visible');
-                editEventNameInput.focus();
+                if (adminOnly) editEventNameInput.focus();
+                else editEventPlayersInput.focus();
             }
 
             function closeEditEventModal() {
@@ -2570,18 +2943,17 @@ function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?
 
            function handleSaveEditEvent(e) {
                 e.preventDefault();
-                if (!isFirebaseEnabled) return;
+                if (!isFirebaseEnabled || !isRole('admin', 'recorder')) return;
                 
                 const currentIndex = state.editingEventIndex;
-                const newName = editEventNameInput.value.trim();
-                const newIndexInputVal = parseInt(editEventIndexInput.value);
+                if (currentIndex === null || !state.events[currentIndex]) return;
+                const adminOnly = isAdmin();
+                const newName = adminOnly ? editEventNameInput.value.trim() : state.events[currentIndex].name;
+                const newIndexInputVal = adminOnly ? parseInt(editEventIndexInput.value) : (currentIndex + 1);
                 
-                // v2.5.0 處理選手名單 (以空格或換行切割，過濾空字串)
+                // v2.5.0 / v3.1.0 處理選手名單 (支援空白、換行、逗號、頓號分隔)
                 const playersInput = editEventPlayersInput.value.trim();
-                let newPlayers = [];
-                if (playersInput) {
-                    newPlayers = playersInput.split(/[\s\n\t]+/).filter(p => p.trim() !== '');
-                }
+                let newPlayers = playersInput ? splitPlayerNames(playersInput) : [];
 
                 if (!newName) { showToast('名稱不可為空', 'error'); return; }
                 if (isNaN(newIndexInputVal) || newIndexInputVal < 1) { showToast('序號無效', 'error'); return; }
@@ -2589,28 +2961,24 @@ function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?
                 // v2.7.3 新增：檢查重複姓名防呆
                 const uniquePlayers = new Set(newPlayers);
                 if (uniquePlayers.size !== newPlayers.length) {
-                    // 找出重複的名字以便提示
                     const duplicates = newPlayers.filter((item, index) => newPlayers.indexOf(item) !== index);
-                    const dupMsg = [...new Set(duplicates)].join(', '); // 去重後顯示
+                    const dupMsg = [...new Set(duplicates)].join(', ');
 
                     showCustomConfirm(
                         '⚠️ 發現重複姓名', 
                         `名單中包含重複的姓名：\n[ ${dupMsg} ]\n\n您確定輸入正確並要儲存嗎？`, 
-                        () => executeSave(), // callback: 確認後才執行儲存
-                        true // skipCountdown: 不需要倒數，直接顯示按鈕
+                        () => executeSave(),
+                        true
                     );
-                    return; // 暫停執行，等待使用者確認
+                    return;
                 }
 
-                // 若無重複，直接儲存
                 executeSave();
 
-                // 內部函式：執行實際的資料庫寫入
                 function executeSave() {
-                    const targetIndex = newIndexInputVal - 1;
+                    const targetIndex = adminOnly ? (newIndexInputVal - 1) : currentIndex;
                     let currentEvents = [...state.events];
                     
-                    // 更新物件內容
                     currentEvents[currentIndex].name = newName;
                     currentEvents[currentIndex].players = newPlayers; 
 
@@ -2619,9 +2987,9 @@ function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?
                         currentEvents[currentIndex].playerAssignments = {};
                     } else {
                         const validAssignments = {};
-                        if(currentEvents[currentIndex].playerAssignments) {
-                            for(const [rank, name] of Object.entries(currentEvents[currentIndex].playerAssignments)) {
-                                if(newPlayers.includes(name)) {
+                        if (currentEvents[currentIndex].playerAssignments) {
+                            for (const [rank, name] of Object.entries(currentEvents[currentIndex].playerAssignments)) {
+                                if (newPlayers.includes(name)) {
                                     validAssignments[rank] = name;
                                 }
                             }
@@ -2629,7 +2997,7 @@ function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?
                         }
                     }
 
-                    if (currentIndex !== targetIndex) {
+                    if (adminOnly && currentIndex !== targetIndex) {
                         let safeTarget = targetIndex;
                         if (safeTarget >= currentEvents.length) safeTarget = currentEvents.length - 1;
                         if (safeTarget < 0) safeTarget = 0;
@@ -2640,13 +3008,13 @@ function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?
 
                     db.ref(`${APP_DATA_PATH}/events`).set(currentEvents).then(() => {
                         closeEditEventModal();
-                        showToast('項目修改與選手名單已更新');
+                        showToast(adminOnly ? '項目修改與選手名單已更新' : '選手名單已更新');
                     });
                 }
             }
 
             function handleDuplicateEvent() {
-                if (!isFirebaseEnabled) return;
+                if (!isFirebaseEnabled || !isAdmin()) return;
                 const currentIndex = state.editingEventIndex;
                 const currentName = editEventNameInput.value.trim();
                 if (!currentName) return;
@@ -2660,30 +3028,36 @@ function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?
             }
 
             function deleteEventFromModal() {
-                if (state.editingEventIndex === null) return;
+                if (!isAdmin() || state.editingEventIndex === null) return;
                 const indexToDelete = state.editingEventIndex;
                 closeEditEventModal();
                 showCustomConfirm('刪除項目', '確定要刪除此項目嗎？', () => deleteEvent(indexToDelete));
             }
 
             function deleteEvent(eventIndex) {
-                if (!isFirebaseEnabled) return;
+                if (!isFirebaseEnabled || !isAdmin()) return;
                 const currentEvents = [...state.events];
                 currentEvents.splice(eventIndex, 1);
                 db.ref(`${APP_DATA_PATH}/events`).set(currentEvents).then(() => showToast('項目已刪除'));
             }
             
             function updateRankCount(change) {
+                if (!isAdmin()) { showToast('調整顯示名次僅限管理員操作', 'error'); return; }
                 if (!isFirebaseEnabled) { showToast('離線模式無法操作', 'error'); return; }
                 const newCount = state.rankCount + change;
                 if (newCount >= state.minRank && newCount <= state.maxRank) {
                     db.ref(`${APP_DATA_PATH}/rankCount`).set(newCount).catch(err => showToast(`錯誤: ${err.message}`, 'error'));
                 }
             }
-            function openEventModal() { eventForm.reset();updateBatchPreview(); eventModal.classList.remove('hidden'); eventModal.classList.add('visible'); }
+            function openEventModal() {
+                if (!isAdmin()) { requireRole(['admin'], openEventModal, '新增運動項目僅限「管理員」操作'); return; }
+                eventForm.reset();updateBatchPreview(); eventModal.classList.remove('hidden'); eventModal.classList.add('visible');
+            }
             function closeEventModal() { eventModal.classList.remove('visible'); eventModal.classList.add('hidden'); }
             function handleSaveEvent(e) {
- e.preventDefault();if (!isFirebaseEnabled) { showToast('離線模式無法操作','error');return; }
+ e.preventDefault();
+ if (!isAdmin()) { showToast('無新增項目權限', 'error'); return; }
+ if (!isFirebaseEnabled) { showToast('離線模式無法操作','error');return; }
  let newEvents = [];let warnings = [];
  const batchInput = batchEventInput.value.trim();
  if (batchInput) {
@@ -2712,7 +3086,7 @@ function renderCloudSnapshots(snapshot) { syncCurrentSnapshot(snapshot.exists()?
  commit();
 }
 function deleteAllEvents() {
-                if (!isFirebaseEnabled) return;
+                if (!isFirebaseEnabled || !isAdmin()) return;
                 db.ref(`${APP_DATA_PATH}/events`).set([]).then(() => showToast('已刪除所有項目'));
             }
 
@@ -2758,6 +3132,14 @@ function resolveTimeInputMs() {
 }
 
 function openTimeInputModal(eventIndex, rank) {
+  if (!canEditTime()) {
+    if (state.authRole === 'guest') {
+      requireRole(['timer', 'admin'], () => openTimeInputModal(eventIndex, rank), '輸入或修改時間需要「計時員」或「管理員」權限');
+    } else {
+      showToast('⚠️ 紀錄組無法修改時間（請點「＋」或選手標籤分配人員）', 'error');
+    }
+    return;
+  }
   const event = state.events[eventIndex];
   if (!event) return;
   state.editingTime = { eventIndex, rank };
@@ -2775,7 +3157,7 @@ function openTimeInputModal(eventIndex, rank) {
     btnImportStopwatch.querySelector('span:last-child').textContent = '帶入碼表時間';
   }
 
-  const ms = (event.ranks && event.ranks[rank]) ? event.ranks[rank] : null;
+  const ms = (event.ranks && event.ranks[rank] !== undefined) ? event.ranks[rank] : null;
   setTimeInputFields(ms);// v3.0.4：寫入三格並記住完整毫秒
   timeInputModal.classList.remove('hidden');
   timeInputModal.classList.add('visible');
@@ -2793,20 +3175,20 @@ function openTimeInputModal(eventIndex, rank) {
             }
             function handleSaveTime(e) {
   e.preventDefault();
-  if (!isFirebaseEnabled) return;
+  if (!isFirebaseEnabled || !canEditTime()) { showToast('無修改時間權限', 'error'); return; }
   const { eventIndex,rank } = state.editingTime;
   // v3.0.4：未改動三格數字時保留精細尾數（第 3、4 位）
   const totalMs = resolveTimeInputMs();
   db.ref(`${APP_DATA_PATH}/events/${eventIndex}/ranks/${rank}`).set(totalMs).then(() => closeTimeInputModal());
 }
             function handleDeleteTimeInternalLogic() {
-                if (!isFirebaseEnabled) return;
+                if (!isFirebaseEnabled || !canEditTime()) { showToast('無修改時間權限', 'error'); return; }
                 const { eventIndex, rank } = state.editingTime;
                 db.ref(`${APP_DATA_PATH}/events/${eventIndex}/ranks/${rank}`).set(null).then(() => { closeTimeInputModal(); showToast('時間已清除'); });
             }
             
             function toggleManualComplete(eventIndex) {
-                if (!isFirebaseEnabled) return;
+                if (!isFirebaseEnabled || !isAdmin()) return;
                 const event = state.events[eventIndex];
                 const newStatus = !event.manualComplete;
                 db.ref(`${APP_DATA_PATH}/events/${eventIndex}/manualComplete`).set(newStatus).then(() => {
@@ -2814,19 +3196,91 @@ function openTimeInputModal(eventIndex, rank) {
                 });
             }
 
+            // v3.1.0：統一判斷單一賽程是否為「完成的綠色」
+            // 規則：若該項目有建立選手名單（N人 < 顯示名次），則僅需前 N 個有效名次皆有成績且無時間順序衝突即算完成（排除無選手的空白名次）；
+            // 若未建名單則以顯示名次全部填滿且無衝突為準；或由管理員手動標記完成 (manualComplete)。
+            function checkEventCompletion(event) {
+                const ranks = (event && event.ranks) ? event.ranks : {};
+                let lastValidTime = -1;
+                let lastValidRank = 0;
+                const errors = [];
+                const conflictRanks = new Set();
+                const allRanksWithTime = [];
+
+                for (let i = 1; i <= state.rankCount; i++) {
+                    const currentTime = ranks[i];
+                    if (currentTime !== undefined && currentTime !== null) {
+                        allRanksWithTime.push({ rank: i, time: currentTime });
+                        if (lastValidTime !== -1 && currentTime < lastValidTime) {
+                            errors.push({ rank1: lastValidRank, rank2: i });
+                            conflictRanks.add(lastValidRank);
+                            conflictRanks.add(i);
+                        }
+                        lastValidTime = currentTime;
+                        lastValidRank = i;
+                    }
+                }
+
+                const hasRoster = (event && Array.isArray(event.players) && event.players.length > 0);
+                const expectedCount = hasRoster ? Math.min(state.rankCount, event.players.length) : state.rankCount;
+                let expectedFilled = (expectedCount > 0);
+                for (let i = 1; i <= expectedCount; i++) {
+                    if (ranks[i] === undefined || ranks[i] === null) {
+                        expectedFilled = false;
+                        break;
+                    }
+                }
+
+                const isAutoComplete = (expectedCount > 0 && expectedFilled && conflictRanks.size === 0);
+                const isManualComplete = !!(event && event.manualComplete === true);
+                return {
+                    isComplete: isAutoComplete || isManualComplete,
+                    isAutoComplete,
+                    isManualComplete,
+                    errors,
+                    conflictRanks,
+                    allRanksWithTime
+                };
+            }
+
+            function areAllEventsComplete() {
+                const events = Array.isArray(state.events) ? state.events.filter(Boolean) : [];
+                if (events.length === 0) return false;
+                return events.every(ev => checkEventCompletion(ev).isComplete);
+            }
+
+            function updateAllCompleteBanner() {
+                const allDone = areAllEventsComplete();
+                if (!allDone) {
+                    state.wasAllComplete = false;
+                }
+                const showAdminFooter = isAdmin();
+                const showBanner = showAdminFooter && allDone;
+
+                if (eventsTableFooter) {
+                    eventsTableFooter.classList.toggle('hidden', !showAdminFooter);
+                }
+                if (allCompleteBanner) {
+                    allCompleteBanner.classList.toggle('hidden', !showBanner);
+                }
+                if (allCompleteSnapshotInfo && showBanner) {
+                    allCompleteSnapshotInfo.innerHTML = state.currentSnapshotKey
+                        ? `📌 目前載入快照：<b>${escapeBatchHtml(state.lastSnapshotTitle || '(未命名)')}</b> — 請立即覆蓋保存快照或匯出網頁版，避免忘記保存遭他人覆蓋！`
+                        : '📌 目前尚未載入雲端快照 — 點擊「💾 覆蓋目前快照」將開啟另存新檔建立快照，並可點擊「🌐 匯出網頁版」下載成績報表！';
+                }
+                if (allDone && !state.wasAllComplete) {
+                    state.wasAllComplete = true;
+                    if (isAdmin()) {
+                        showToast('🎉 所有賽程已完成！請於底部保存快照與匯出網頁版', 'success');
+                    }
+                }
+            }
+
             function validateEventRow(eventIndex) {
                 const event = state.events[eventIndex];
                 if (!event) return;
                 const tr = document.querySelector(`tr[data-event-index="${eventIndex}"]`);
                 if (!tr) return;
-                
-                const ranks = event.ranks || {};
-                let lastValidTime = -1;
-                let lastValidRank = 0;
-                let errors = []; 
-                let conflictRanks = new Set(); 
-                let allRanksWithTime = [];
-                let allRanksFilled = true;
                 
                 tr.classList.remove('row-complete-highlight'); 
                 
@@ -2841,26 +3295,15 @@ function openTimeInputModal(eventIndex, rank) {
                 const sortContainer = document.getElementById(`sort-btn-container-${eventIndex}`);
                 if (sortContainer) sortContainer.innerHTML = '';
                 
-                for (let i = 1; i <= state.rankCount; i++) {
-                    const currentTime = ranks[i];
-                    if (currentTime !== undefined && currentTime !== null) {
-                        allRanksWithTime.push({ rank: i, time: currentTime }); 
-                        if (lastValidTime !== -1 && currentTime < lastValidTime) {
-                            errors.push({ rank1: lastValidRank, rank2: i });
-                            conflictRanks.add(lastValidRank);
-                            conflictRanks.add(i);
-                        }
-                        lastValidTime = currentTime;
-                        lastValidRank = i;
-                    } else { allRanksFilled = false; }
-                }
+                const { isComplete, errors, conflictRanks, allRanksWithTime } = checkEventCompletion(event);
                 
                 conflictRanks.forEach(rank => {
                     const cell = document.getElementById(`cell-${eventIndex}-${rank}`);
                     if (cell) cell.classList.add('error');
                 });
 
-                if (errors.length > 0) {
+                // v3.1.0：「交換名次」與「自動排序」一律歸為管理員權限
+                if (errors.length > 0 && isAdmin()) {
                     if (conflictRanks.size === 2) {
                         const { rank1, rank2 } = errors[0];
                         const swapContainer = document.getElementById(`swap-btn-container-${eventIndex}-${rank2}`);
@@ -2874,22 +3317,20 @@ function openTimeInputModal(eventIndex, rank) {
                     }
                 }
                 
-                const isAutoComplete = (allRanksFilled && conflictRanks.size === 0);
-                const isManualComplete = event.manualComplete === true;
-                
-                if (isAutoComplete || isManualComplete) {
+                if (isComplete) {
                     tr.classList.add('row-complete-highlight');
                 }
             }
             
             function createSwapButton(eventIndex, rank1, rank2) {
-                return `<button class="conflict-btn btn-swap" data-event-index="${eventIndex}" data-rank1="${rank1}" data-rank2="${rank2}" title="互換"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h18m-7.5-12L21 9m0 0L16.5 4.5M21 9H3"></path></svg> 互換</button>`;
+                return `<button class="conflict-btn btn-swap" data-event-index="${eventIndex}" data-rank1="${rank1}" data-rank2="${rank2}" title="互換 (管理員專用)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h18m-7.5-12L21 9m0 0L16.5 4.5M21 9H3"></path></svg> 互換</button>`;
             }
             function createSortButton(eventIndex) {
-                return `<button class="cell-sort-btn btn-sort-row" data-event-index="${eventIndex}" title="自動排序"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h14.25M3 9h14.25m-14.25 4.5h14.25M3 18h6.75"></path></svg></button>`;
+                return `<button class="cell-sort-btn btn-sort-row" data-event-index="${eventIndex}" title="自動排序 (管理員專用)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h14.25M3 9h14.25m-14.25 4.5h14.25M3 18h6.75"></path></svg></button>`;
             }
             function swapTimes(eventIndex, rank1, rank2) {
                 if (!isFirebaseEnabled) return;
+                if (!isAdmin()) { showToast('交換名次僅限管理員操作', 'error'); return; }
                 const event = state.events[eventIndex];
                 const time1 = event.ranks[rank1], time2 = event.ranks[rank2];
                 const updates = {};
@@ -2899,6 +3340,7 @@ function openTimeInputModal(eventIndex, rank) {
             }
             function autoSortRow(eventIndex) {
                 if (!isFirebaseEnabled) return;
+                if (!isAdmin()) { showToast('自動排序僅限管理員操作', 'error'); return; }
                 const event = state.events[eventIndex];
                 let ranksWithTime = [];
                 for (let rank in event.ranks) {
@@ -2914,22 +3356,43 @@ function openTimeInputModal(eventIndex, rank) {
                 db.ref(`${APP_DATA_PATH}/events/${eventIndex}/ranks`).set(newRanksObject).then(() => showToast('自動排序完成'));
             }
 
-            function openSaveRecordModal() { recordTitleInput.value = ''; saveRecordModal.classList.remove('hidden'); saveRecordModal.classList.add('visible'); recordTitleInput.focus(); }
+            function openSaveRecordModal() {
+                if (!isAdmin()) { showToast('僅限管理員操作', 'error'); return; }
+                recordTitleInput.value = ''; saveRecordModal.classList.remove('hidden'); saveRecordModal.classList.add('visible'); recordTitleInput.focus();
+            }
             function closeSaveRecordModal() { saveRecordModal.classList.remove('visible'); saveRecordModal.classList.add('hidden'); }
             function handleSaveCloudRecord(e) {
- e.preventDefault();if (!isFirebaseEnabled) return;const title = recordTitleInput.value.trim();if (!title) return;
+ e.preventDefault();if (!isFirebaseEnabled || !isAdmin()) return;const title = recordTitleInput.value.trim();if (!title) return;
  // v2.10.0 另存新檔：一律新增一筆快照，並將它設為「目前快照」
  const newRef = db.ref(SNAPSHOTS_PATH).push({ title:title,data:buildSnapshotData(),createdAt:firebase.database.ServerValue.TIMESTAMP });
  newRef.then(() => { setCurrentSnapshot(newRef.key,title);closeSaveRecordModal();showToast(`已另存新檔：${title}`); });
 }
-// v2.10.0 覆蓋目前快照：更新原本那一筆，不新增
-function handleOverwriteCloudRecord() {
+// v2.10.0 / v3.1.0 覆蓋目前快照：更新原本那一筆，不新增（限管理員）
+function handleOverwriteCloudRecord(autoFallbackToSaveAs = false) {
+ if (!isAdmin()) { showToast('覆蓋快照僅限管理員操作', 'error'); return; }
  if (!isFirebaseEnabled) { showToast('離線模式無法儲存','error');return; }
  if (!state.events.length) { showToast('無項目','error');return; }
  const key = state.currentSnapshotKey;
- if (!key) { showToast('尚未載入雲端快照，請改用「另存新檔」','error');return; }
+ if (!key) {
+  if (autoFallbackToSaveAs) {
+   showToast('目前尚未載入快照，請輸入標題另存新快照');
+   openSaveRecordModal();
+  } else {
+   showToast('尚未載入雲端快照，請改用「另存新檔」','error');
+  }
+  return;
+ }
  db.ref(`${SNAPSHOTS_PATH}/${key}`).once('value').then(snap => {
-  if (!snap.exists()) { setCurrentSnapshot(null);showToast('原快照已不存在，請改用「另存新檔」','error');return; }
+  if (!snap.exists()) {
+   setCurrentSnapshot(null);
+   if (autoFallbackToSaveAs) {
+    showToast('原快照已不存在，請輸入標題另存新快照');
+    openSaveRecordModal();
+   } else {
+    showToast('原快照已不存在，請改用「另存新檔」','error');
+   }
+   return;
+  }
   const record = snap.val();
   showCustomConfirm('覆蓋快照',`確定要以目前畫面的內容覆蓋「${record.title}」嗎？原快照內容將被取代。`,() => {
    db.ref(`${SNAPSHOTS_PATH}/${key}`).update({ data:buildSnapshotData(),updatedAt:firebase.database.ServerValue.TIMESTAMP }).then(() => {
@@ -2939,41 +3402,31 @@ function handleOverwriteCloudRecord() {
  });
 }
 function loadCloudSnapshot(key) {
-                if (!isFirebaseEnabled) return;
+                if (!isFirebaseEnabled || !isAdmin()) return;
                 db.ref(`${SNAPSHOTS_PATH}/${key}`).once('value').then(snapshot => {
                     if (!snapshot.exists()) return;
                     const record = snapshot.val();
                     showCustomConfirm('載入快照', `確定要載入 "${record.title}" 嗎？將覆蓋目前所有項目。`, () => {
-                        // v2.7.5: 載入成功後，記錄標題到 state
                         setCurrentSnapshot(key,record.title); 
                         db.ref(APP_DATA_PATH).set(record.data).then(() => showToast(`已載入：${record.title}`, 'success'));
                     });
                 });
             }
             function deleteCloudSnapshot(key) {
-                if (!isFirebaseEnabled) return;
+                if (!isFirebaseEnabled || !isAdmin()) return;
                 db.ref(`${SNAPSHOTS_PATH}/${key}`).remove().then(() => showToast('快照已刪除'));
             }
 
-            function openActionsModal() { updateCurrentSnapshotHint();
-                if (state.isAdminAuthenticated) btnActionLogoutAdmin.classList.remove('hidden');
-                else btnActionLogoutAdmin.classList.add('hidden');
+            function openActionsModal() {
+                if (!isAdmin()) { requireRole(['admin'], openActionsModal, '「操作選單」僅限管理員專用'); return; }
+                updateCurrentSnapshotHint();
+                btnActionLogoutAdmin.classList.remove('hidden');
                 actionsModal.classList.remove('hidden'); actionsModal.classList.add('visible');
             }
             function closeActionsModal() { actionsModal.classList.remove('visible'); actionsModal.classList.add('hidden'); }
             function logoutAdminMode() {
-                state.isAdminAuthenticated = false; adminModeBadge.classList.add('hidden');
-                btnActionLogoutAdmin.classList.add('hidden'); 
-                closeActionsModal(); 
-                renderTable(); 
-				// v2.7.0 隱藏擇優按鈕
-                document.getElementById('btn-qualification').classList.add('hidden');
-                document.getElementById('qualify-divider').classList.add('hidden');
-                // v2.8.0 隱藏託管人數與更新按鈕
-                document.getElementById('sw-host-count-display').classList.add('hidden');
-                updateStopwatchUIState();
-
-                showToast('已退出管理者模式', 'success');
+                closeActionsModal();
+                applyAuthRole('guest');
             }
             
            // v2.7.5 新增：開啟匯出設定視窗
@@ -3139,20 +3592,7 @@ function generateStaticHtml(reportTitle = "靜態報表") { // v2.7.5: 接收標
 const detailRanks = getDetailRanks(event);
                     const playerAssignments = event.playerAssignments || {}; 
                     
-                    let allRanksFilled = true;
-                    let hasErrors = false;
-                    let lastTime = -1;
-                    
-                    for (let i = 1; i <= rankCount; i++) {
-                        const timeInMs = eventRanks[i];
-                        if (timeInMs === undefined || timeInMs === null) {
-                            allRanksFilled = false;
-                        } else {
-                            if (lastTime !== -1 && timeInMs < lastTime) hasErrors = true;
-                            lastTime = timeInMs;
-                        }
-                    }
-                    const isComplete = (allRanksFilled && !hasErrors) || event.manualComplete;
+                    const isComplete = checkEventCompletion(event).isComplete;
                    const completeStyle = isComplete ? 'background-color: #ffffff;' : '';
 
                     let tds = `<td style="padding: 6px 10px; text-align: center; border: 1px solid #ccc;">${index + 1}</td>`;
@@ -3381,10 +3821,9 @@ timeInputForm.addEventListener('input',updateTimePreciseHint);
                 if (!tr) return;
                 const eventIndex = parseInt(tr.dataset.eventIndex);
                 
-                // v2.5.0 事件判斷順序：先判斷小按鈕/標籤，最後才是整個儲存格
+                // v2.5.0 / v3.1.0 事件判斷順序：先判斷小按鈕/標籤，最後才是整個儲存格
                 if (target.closest('.btn-assign-player') || target.closest('.player-tag')) {
-                    // v2.7.0 嚴格權限控管：只有管理員模式下，點擊才有效
-                    if (!state.isAdminAuthenticated) return;
+                    if (!canJudgePlayers()) return;
 
                     // 點擊「+」或「選手名字」開啟選手選擇
                     e.stopPropagation(); // 阻止冒泡，避免打開時間輸入視窗
@@ -3404,13 +3843,36 @@ timeInputForm.addEventListener('input',updateTimePreciseHint);
                 }
             });
             
-            tableHead.addEventListener('click', (e) => { if(e.target.closest('#btn-open-actions-modal')) openPasswordModal(openActionsModal); });
+            // v3.1.0 頂部角色切換/登入按鈕 與 登出按鈕
+            if (roleStatusBtn) {
+                roleStatusBtn.addEventListener('click', () => {
+                    openPasswordModal(null, null, '請輸入計時員、紀錄組或管理員密碼以登入或切換權限');
+                });
+            }
+            if (btnLogoutRole) {
+                btnLogoutRole.addEventListener('click', () => {
+                    closePasswordModal();
+                    applyAuthRole('guest');
+                });
+            }
+            passwordModal.addEventListener('click', (e) => e.target === passwordModal && closePasswordModal());
+
+            // v3.1.0 所有賽程完成底部快捷按鈕（僅管理員）
+            if (btnCompleteOverwrite) {
+                btnCompleteOverwrite.addEventListener('click', () => handleOverwriteCloudRecord(true));
+            }
+            if (btnCompleteExportHtml) {
+                btnCompleteExportHtml.addEventListener('click', () => openExportHtmlModal());
+            }
+
+            tableHead.addEventListener('click', (e) => {
+                if (e.target.closest('#btn-open-actions-modal')) {
+                    requireRole(['admin'], openActionsModal, '「操作選單」僅限管理員專用');
+                }
+            });
             btnCloseActionsModal.addEventListener('click', closeActionsModal);
             btnActionSave.addEventListener('click', () => { closeActionsModal(); if(!state.events.length) return showToast('無項目','error'); openSaveRecordModal(); });
- document.getElementById('btn-action-overwrite').addEventListener('click',() => { closeActionsModal();handleOverwriteCloudRecord(); });
-          tableHead.addEventListener('click', (e) => { if(e.target.closest('#btn-open-actions-modal')) openPasswordModal(openActionsModal); });
-            btnCloseActionsModal.addEventListener('click', closeActionsModal);
-            btnActionSave.addEventListener('click', () => { closeActionsModal(); if(!state.events.length) return showToast('無項目','error'); openSaveRecordModal(); });
+            document.getElementById('btn-action-overwrite').addEventListener('click',() => { closeActionsModal();handleOverwriteCloudRecord(false); });
             
             // v2.7.5 修改：點擊匯出 HTML 時，開啟標題設定視窗
 			// v2.7.7
@@ -3427,7 +3889,7 @@ timeInputForm.addEventListener('input',updateTimePreciseHint);
 
             btnActionDeleteAll.addEventListener('click', () => { closeActionsModal(); if(!state.events.length) return; showCustomConfirm('刪除全部','確定？', deleteAllEvents); });
             // 裁判相關事件
-            btnActionReferee.addEventListener('click', () => openPasswordModal(openRefereeModal));
+            btnActionReferee.addEventListener('click', () => requireRole(['admin'], openRefereeModal, '裁判人員設定僅限管理員操作'));
             document.getElementById('btn-close-referee-modal').addEventListener('click', closeRefereeModal);
             document.getElementById('btn-cancel-referee').addEventListener('click', closeRefereeModal);
             document.getElementById('btn-save-referee').addEventListener('click', handleSaveReferee);
@@ -3439,8 +3901,11 @@ timeInputForm.addEventListener('input',updateTimePreciseHint);
             cloudSnapshotsContainer.addEventListener('click', (e) => {
                 const btn = e.target.closest('button');
                 if(!btn) return;
-                if(btn.classList.contains('saved-record-btn')) openPasswordModal(() => loadCloudSnapshot(btn.dataset.key));
-                else if(btn.classList.contains('delete-record-btn')) openPasswordModal(() => showCustomConfirm('刪除快照', '確定？', () => deleteCloudSnapshot(btn.dataset.key)));
+                if(btn.classList.contains('saved-record-btn')) {
+                    requireRole(['admin'], () => loadCloudSnapshot(btn.dataset.key), '代入賽程快照僅限「管理員」操作');
+                } else if(btn.classList.contains('delete-record-btn')) {
+                    requireRole(['admin'], () => showCustomConfirm('刪除快照', '確定要刪除此雲端快照嗎？', () => deleteCloudSnapshot(btn.dataset.key)), '刪除賽程快照僅限「管理員」操作');
+                }
             });
             
             saveRecordForm.addEventListener('submit', handleSaveCloudRecord);
@@ -3475,8 +3940,32 @@ timeInputForm.addEventListener('input',updateTimePreciseHint);
             btnImportStopwatch.addEventListener('click', importStopwatchTime);
             btnImportSplits.addEventListener('click', importSplitTimes); 
             
-           swSettingsToggle.addEventListener('click', () => {
+            function positionSettingsMenu() {
+                if (!swSettingsMenu || swSettingsMenu.classList.contains('hidden')) return;
+                swSettingsMenu.style.top = '42px';
+                swSettingsMenu.style.bottom = 'auto';
+                requestAnimationFrame(() => {
+                    const rect = swSettingsMenu.getBoundingClientRect();
+                    if (rect.bottom > window.innerHeight - 8) {
+                        swSettingsMenu.style.top = 'auto';
+                        swSettingsMenu.style.bottom = '8px';
+                    }
+                });
+            }
+
+            swSettingsToggle.addEventListener('click', () => {
+                if (!canOperateStopwatch()) {
+                    requireRole(['timer', 'admin'], () => {
+                        swSettingsMenu.classList.remove('hidden');
+                        positionSettingsMenu();
+                    }, '操作碼表設定需要「計時員」或「管理員」權限');
+                    return;
+                }
+                syncSettingsCheckboxes();
                 swSettingsMenu.classList.toggle('hidden');
+                if (!swSettingsMenu.classList.contains('hidden')) {
+                    positionSettingsMenu();
+                }
             });
 
             // v2.9.0 新增：關閉設定選單按鈕
@@ -3484,10 +3973,14 @@ timeInputForm.addEventListener('input',updateTimePreciseHint);
                 swSettingsMenu.classList.add('hidden');
             });
 
-           // v2.9.6 修改：點擊右上角身份標籤可重置
+           // v2.9.6 / v3.1.0 修改：點擊右上角身份標籤可重置（需計時員或管理員權限）
             const identityDisplayBtn = document.getElementById('current-identity-display');
             if(identityDisplayBtn) {
                 identityDisplayBtn.addEventListener('click', () => {
+                    if (!canCheckin()) {
+                        requireRole(['timer', 'admin'], null, '裁判簽到與重置身份需「計時員」或「管理員」權限');
+                        return;
+                    }
                     if (state.identity.name) {
                         if(confirm(`目前身份：${state.identity.name}\n角色：${state.identity.role}\n\n確定要重置(登出)身份嗎？`)) {
                             resetIdentity();
@@ -3498,17 +3991,16 @@ timeInputForm.addEventListener('input',updateTimePreciseHint);
                 });
             }
 
-            // v2.9.0 修改：統一儲存設定到 LocalStorage (讓重整後設定不跑掉)
+            // v2.9.0 / v3.1.0 修改：統一儲存設定到 LocalStorage (讓重整後設定不跑掉，含鳴槍手設定)
             const saveSettingsToLocal = () => {
                 const settings = {
-                    sound: toggleSound.checked,
-                    vibration: toggleVibration.checked,
-                    hostingMode:toggleHostingMode.checked,bigStart:document.getElementById('toggle-big-start').checked
+                    sound: !!toggleSound.checked,
+                    vibration: !!toggleVibration.checked,
+                    hostingMode: !!toggleHostingMode.checked,
+                    bigStart: !!document.getElementById('toggle-big-start').checked,
+                    starterMode: !!(toggleStarterMode && toggleStarterMode.checked)
                 };
-                // 同步更新當前 state
-                state.stopwatch.settings.sound = settings.sound;
-                state.stopwatch.settings.vibration = settings.vibration;
-                
+                state.stopwatch.settings = { ...state.stopwatch.settings, ...settings };
                 localStorage.setItem('sw_settings', JSON.stringify(settings));
             };
 
@@ -3516,31 +4008,52 @@ timeInputForm.addEventListener('input',updateTimePreciseHint);
             toggleSound.addEventListener('change', saveSettingsToLocal);
             toggleVibration.addEventListener('change', saveSettingsToLocal);
 
-            // v2.9.2 修正：切換開關僅控制按鈕顯示，不自動進入託管
+            // v2.9.2 / v3.1.0：切換託管模式開關立即同步按鈕與監控列顯示
             toggleHostingMode.addEventListener('change', () => {
                 state.stopwatch.settings.hostingMode = toggleHostingMode.checked;
+                saveSettingsToLocal();
+                updateHostMonitorVisibility();
                 updateStopwatchUIState();
-                saveSettingsToLocal(); 
             });
 
+            if (toggleStarterMode) {
+                toggleStarterMode.addEventListener('change', () => {
+                    state.stopwatch.settings.starterMode = toggleStarterMode.checked;
+                    saveSettingsToLocal();
+                    updateHostMonitorVisibility();
+                    updateStopwatchUIState();
+                    if (toggleStarterMode.checked) {
+                        showToast('🔫 已開啟鳴槍手模式（未託管時可統一啟動全員碼表）');
+                    }
+                });
+            }
+
             document.getElementById('toggle-big-start').addEventListener('change',(e) => {
- state.stopwatch.settings.bigStart = e.target.checked;syncBigStartButton();saveSettingsToLocal();
- });
- toggleContinuous.addEventListener('change', () => {
-    // v2.9.7 計時中禁止切換模式，避免按鈕與紀錄狀態不一致
-    if (state.stopwatch.isRunning) {
-        toggleContinuous.checked = state.stopwatch.isContinuous; // 還原勾選
-        showToast('⚠️ 計時中無法切換模式，請先暫停或停止', 'error');
-        return;
-    }
-    state.stopwatch.isContinuous = toggleContinuous.checked;
-    updateStopwatchUIState(); // 同步刷新按鈕與分段清單
-});
+                state.stopwatch.settings.bigStart = e.target.checked;
+                saveSettingsToLocal();
+                syncBigStartButton();
+                ensureStopwatchFitsViewport();
+            });
+            toggleContinuous.addEventListener('change', () => {
+                // v2.9.7 計時中禁止切換模式，避免按鈕與紀錄狀態不一致
+                if (state.stopwatch.isRunning) {
+                    toggleContinuous.checked = state.stopwatch.isContinuous; // 還原勾選
+                    showToast('⚠️ 計時中無法切換模式，請先暫停或停止', 'error');
+                    return;
+                }
+                state.stopwatch.isContinuous = toggleContinuous.checked;
+                updateStopwatchUIState(); // 同步刷新按鈕與分段清單
+                ensureStopwatchFitsViewport();
+            });
 
             // --- Init ---
-            // --- v2.7.0 Logic: Qualification (計時擇優) ---
+            // --- v2.7.0 / v3.1.0 Logic: Qualification (計時擇優：紀錄組與管理員可用) ---
 
             function openQualificationModal() {
+                if (!canJudgePlayers()) {
+                    requireRole(['recorder', 'admin'], openQualificationModal, '分組擇優設定需「紀錄組」或「管理員」權限');
+                    return;
+                }
                 // 載入當前設定
                 const config = state.qualificationConfig || { autoCount: 1, timeCount: 4, targetEvents: [] };
                 document.getElementById('input-qualify-auto').value = config.autoCount;
@@ -3574,6 +4087,7 @@ timeInputForm.addEventListener('input',updateTimePreciseHint);
             }
 
           function handleSaveQualification() {
+                if (!canJudgePlayers()) { showToast('無擇優操作權限', 'error'); return; }
                 if (!isFirebaseEnabled) { showToast('離線模式無法儲存', 'error'); return; }
                 
                 const autoCount = parseInt(document.getElementById('input-qualify-auto').value) || 0;
@@ -3691,7 +4205,7 @@ db.ref().update(updates).then(() => {closeQualificationModal();showToast(`✅ �
             }
 
           function clearQualificationConfig() {
-                 if (!isFirebaseEnabled) return;
+                 if (!isFirebaseEnabled || !canJudgePlayers()) return;
                  // v2.7.6 修改：清除設定時，同時清除資料庫內所有項目的擇優標記與排名
                  showCustomConfirm('清除擇優設定', '確定要取消所有擇優計算嗎？\n(這將會移除頁面上所有的綠色勾勾與排序數字)', () => {
                      const updates = {};
@@ -3720,7 +4234,7 @@ if (ev.qualifyShowDetail) updates[`${APP_DATA_PATH}/events/${idx}/qualifyShowDet
             // 為了讓 HTML onclick 呼叫，需掛載到 window
             window.openQualifyEditModal = function(eventIndex, rank, e) {
                 if (e) e.stopPropagation(); // 阻止冒泡
-                if (!state.isAdminAuthenticated) return;
+                if (!canJudgePlayers()) return;
                 
                 editingQualify = { eventIndex, rank };
                 document.getElementById('qualify-edit-modal').classList.remove('hidden');
@@ -3734,7 +4248,7 @@ if (ev.qualifyShowDetail) updates[`${APP_DATA_PATH}/events/${idx}/qualifyShowDet
             };
 
             window.setManualQualify = function(status) {
-                if (!isFirebaseEnabled) return;
+                if (!isFirebaseEnabled || !canJudgePlayers()) return;
                 const { eventIndex, rank } = editingQualify;
                 if (eventIndex === null || rank === null) return;
 
@@ -3767,13 +4281,14 @@ if (ev.qualifyShowDetail) updates[`${APP_DATA_PATH}/events/${idx}/qualifyShowDet
 					state.qualificationConfig = (data && data.qualificationConfig) ? data.qualificationConfig : { autoCount: 1, timeCount: 4, targetEvents: [] };
                     rankCountDisplay.textContent = state.rankCount;
                     renderTable();
+                    updateHostMonitorVisibility();
                 });
                 db.ref(SNAPSHOTS_PATH).on('value', renderCloudSnapshots);
                 // ===== v2.9.7 託管斷線自動重新登記 =====
                 let everConnected = false;
                 let droppedAfterConnect = false;
                 const ensureHostingRegistered = () => {
-                    if (state.stopwatch.isHosting) updateHostingStatusToFirebase(true);
+                    if (state.stopwatch.isHosting && canOperateStopwatch()) updateHostingStatusToFirebase(true);
                 };
                 // (a) 連線恢復時立即重新登記（斷線後 Firebase 會自動移除託管節點）
                 db.ref('.info/connected').on('value', (snap) => {
@@ -3781,7 +4296,7 @@ if (ev.qualifyShowDetail) updates[`${APP_DATA_PATH}/events/${idx}/qualifyShowDet
                         const isRecovery = everConnected && droppedAfterConnect;
                         everConnected = true;
                         droppedAfterConnect = false;
-                        if (state.stopwatch.isHosting) {
+                        if (state.stopwatch.isHosting && canOperateStopwatch()) {
                             ensureHostingRegistered();
                             if (isRecovery) showToast('📡 網路已恢復，已自動重新登記託管');
                         }
@@ -3797,18 +4312,20 @@ if (ev.qualifyShowDetail) updates[`${APP_DATA_PATH}/events/${idx}/qualifyShowDet
 
             }
 
-            // v2.7.4 初始化拖移功能
+            // v3.1.0：在所有 DOM 元素綁定完成後初始化本機設定、本機 Session 權限與拖移功能
+            initLocalStorageState();
+            initAuthSession();
             initDraggable();
 
             if (isFirebaseEnabled) {
                 setupFirebaseListeners();
                 listenForRemoteStart(); // v2.8.0 啟動託管監聽
-                showToast('v3.0.4 線上託管計時版載入完成','success');
+                showToast('v3.1.0 三級分權計時版載入完成','success');
             } else {
                 renderTable();
-                showToast('本機離線模式', 'error');
+                showToast('本機離線模式 (v3.1.0)', 'error');
             }
-			autoReconnectHosting(); // 執行自動重連檢查
+            autoReconnectHosting(); // 執行自動重連檢查（確保託管按鈕與狀態同步）
         });
     </script>
 </body>
